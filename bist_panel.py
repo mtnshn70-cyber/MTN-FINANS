@@ -120,9 +120,7 @@ def rsi_ve_macd_hesapla(close_serisi):
 
 
 def cekic_teyit_kontrol(df):
-    """
-    1. Video Stratejisi: Düşüş dibinde Çekiç (Hammer) + Ertesi gün zirve üstü yeşil teyit mumu.
-    """
+    """1. Video Stratejisi: Düşüş dibinde Çekiç (Hammer) + Ertesi gün zirve üstü yeşil teyit mumu."""
     if len(df) < 20:
         return False
 
@@ -142,18 +140,15 @@ def cekic_teyit_kontrol(df):
     alt_fitil = min(c_open, c_close) - c_low
     ust_fitil = c_high - max(c_open, c_close)
 
-    # Kural 1: Alt fitil gövdenin en az 2 katı, üst fitil çok küçük (neredeyse yok)
     cekic_sarti = (
         alt_fitil >= max(govde * 2.0, toplam_boy * 0.55)
         and ust_fitil <= toplam_boy * 0.15
     )
 
-    # Kural 2: Belirgin düşüş dibinde oluşmalı (çekicin dibi son 15 günün dibine çok yakın)
     son15_dip = float(df["Low"].iloc[-16:-1].min())
     son15_tepe = float(df["High"].iloc[-16:-1].max())
     dusus_dibinde = (c_low <= son15_dip * 1.03) and (son15_tepe > c_low * 1.07)
 
-    # Kural 3: Ertesi gün (bugün) yeşil mum ve çekicin zirvesi (High) üzerinde kapanış
     t_open = float(teyit["Open"])
     t_close = float(teyit["Close"])
     teyit_sarti = (t_close > t_open) and (t_close > c_high)
@@ -162,9 +157,7 @@ def cekic_teyit_kontrol(df):
 
 
 def ikili_dip_kontrol(df):
-    """
-    2. Video Stratejisi: İkili Dip (W) + Boyun Çizgisi Kırılımı.
-    """
+    """2. Video Stratejisi: İkili Dip (W) + Boyun Çizgisi Kırılımı."""
     if len(df) < 45:
         return False
 
@@ -173,44 +166,34 @@ def ikili_dip_kontrol(df):
     fiyat = float(pencere["Close"].iloc[-1])
     onceki_kapanis = float(pencere["Close"].iloc[-2])
 
-    # İlk dip (pencerenin ilk yarısı) ve ikinci dip (ikinci yarısı)
     ilk_yari = pencere.iloc[: n // 2]
     ikinci_yari = pencere.iloc[n // 2 : -1]
 
     idx1 = int(ilk_yari["Low"].idxmin())
     idx2 = int(ikinci_yari["Low"].idxmin())
 
-    # İki dip arasında en az 8 işlem günü olmalı (dar yapıları ele)
     if (idx2 - idx1) < 8:
         return False
 
     dip1 = float(pencere.loc[idx1, "Low"])
     dip2 = float(pencere.loc[idx2, "Low"])
 
-    # İki dip birbirine yakın olmalı (%4 tolerans) ve 2. dip belirgin şekilde aşağı kırmamalı
     if not (dip1 * 0.96 <= dip2 <= dip1 * 1.04):
         return False
 
-    # İki dip arasındaki tepki zirvesi = Boyun Çizgisi (Neckline)
     ara_bolge = pencere.iloc[idx1 : idx2 + 1]
     boyun = float(ara_bolge["High"].max())
 
-    # Boyun çizgisi diplerden en az %6 yukarıda olmalı (gerçek bir W yapısı)
     if boyun < max(dip1, dip2) * 1.06:
         return False
 
-    # Boyun çizgisi yeni kırılmış (üzerinde kapanış gelmiş ve boyundan çok uzaklaşmamış)
-    boyun_kirilimi = (fiyat >= boyun) and (fiyat <= boyun * 1.06) and (onceki_kapanis <= boyun * 1.02)
-
-    return boyun_kirilimi
+    return (fiyat >= boyun) and (fiyat <= boyun * 1.06) and (onceki_kapanis <= boyun * 1.02)
 
 
 def formasyon_bul(df, fiyat, degisim, sma20, sma50, hacim_orani):
-    # 1. Yeni Eklenen: Çekiç (Hammer) + Teyit Mumu
     if cekic_teyit_kontrol(df):
         return "Çekiç + Teyit", "cekic"
 
-    # 2. Yeni Eklenen: İkili Dip (W) Boyun Kırılımı
     if degisim >= 0 and ikili_dip_kontrol(df):
         return "İkili Dip (W)", "ikilidip"
 
@@ -331,6 +314,15 @@ def teknik_tarama():
 
                     rsi_val, macd_durum, macd_sinif = rsi_ve_macd_hesapla(df["Close"])
 
+                    # ⭐ YILDIZ ADAY KONTROLÜ (5'li Kusursuz Süzgeç)
+                    yildiz_aday = (
+                        durum_sinif in ("cekic", "ikilidip", "ok", "tobo")
+                        and macd_sinif in ("ok", "tobo")
+                        and (45.0 <= rsi_val <= 68.0)
+                        and (hacim_orani >= 1.20)
+                        and (dip_uzaklik <= 45.0)
+                    )
+
                     sonuclar.append({
                         "hisse": kod,
                         "fiyat": round(fiyat, 2),
@@ -344,6 +336,7 @@ def teknik_tarama():
                         "dip_uzaklik": round(dip_uzaklik, 1),
                         "durum": durum,
                         "durum_sinif": durum_sinif,
+                        "yildiz": yildiz_aday,
                         "df": df
                     })
                 except Exception:
@@ -352,7 +345,8 @@ def teknik_tarama():
             continue
 
     sira = {"cekic": 6, "ikilidip": 5, "tobo": 4, "ok": 3, "retest": 2, "warn": 1}
-    sonuclar.sort(key=lambda x: (sira.get(x["durum_sinif"], 0), x["hacim_orani"]), reverse=True)
+    # Yıldız adaylar daima en üstte sıralanır
+    sonuclar.sort(key=lambda x: (1 if x["yildiz"] else 0, sira.get(x["durum_sinif"], 0), x["hacim_orani"]), reverse=True)
 
     en_iyiler = sonuclar[:65]
     print(f"   Toplam {len(sonuclar)} temiz sinyal bulundu. En güçlü {len(en_iyiler)} hissenin grafiği çiziliyor...")
@@ -387,15 +381,19 @@ def kap_tarama():
 def html_olustur(teknik_liste, kap_liste, taranan_sayi, xu100):
     zaman = datetime.datetime.now().strftime("%d.%m.%Y %H:%M")
     varsayilan = teknik_liste[0] if teknik_liste else {"hisse": "THYAO", "grafik": ""}
+    yildiz_sayisi = sum(1 for s in teknik_liste if s["yildiz"])
 
     satirlar_html = ""
     for s in teknik_liste:
         renk = "#4ade80" if s["degisim"] > 0 else ("#f87171" if s["degisim"] < 0 else "#94a3b8")
-        rsi_renk = "#f87171" if s["rsi"] >= 70 else ("#4ade80" if 45 <= s["rsi"] < 68 else "#94a3b8")
+        rsi_renk = "#f87171" if s["rsi"] >= 70 else ("#4ade80" if 45 <= s["rsi"] <= 68 else "#94a3b8")
+        yildiz_flag = "evet" if s["yildiz"] else "hayir"
+        satir_class = "hisse-satir yildiz-row" if s["yildiz"] else "hisse-satir"
+        yildiz_rozet = '<span class="star-tag" title="Yıldız Aday: Formasyon + MACD + RSI(45-68) + Hacim 1.2x+">⭐</span> ' if s["yildiz"] else ""
 
         satirlar_html += f"""
-        <tr class="hisse-satir" data-hisse="{s['hisse']}" data-durum="{s['durum_sinif']}" onclick="grafikGoster('{s['hisse']}', '{s['grafik']}')" style="cursor:pointer;">
-            <td><strong class="ticker">{s['hisse']}</strong></td>
+        <tr class="{satir_class}" data-hisse="{s['hisse']}" data-durum="{s['durum_sinif']}" data-yildiz="{yildiz_flag}" onclick="grafikGoster('{s['hisse']}', '{s['grafik']}')" style="cursor:pointer;">
+            <td>{yildiz_rozet}<strong class="ticker">{s['hisse']}</strong></td>
             <td><strong>{s['fiyat']:.2f}</strong></td>
             <td style="color:{renk}; font-weight:600;">{s['degisim']:+.2f}%</td>
             <td>{s['hacim_orani']:.2f}x</td>
@@ -431,143 +429,11 @@ def html_olustur(teknik_liste, kap_liste, taranan_sayi, xu100):
     .header {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #334155; padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }}
     .header h1 {{ margin: 0; font-size: 22px; color: #f8fafc; }}
     .barometre {{ background: #1e293b; border: 1px solid {xu100['renk']}; color: {xu100['renk']}; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }}
-    .filter-bar {{ display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }}
-    .search-input {{ background: #0f172a; border: 1px solid #475569; color: #f8fafc; padding: 6px 10px; border-radius: 6px; font-size: 13px; width: 130px; text-transform: uppercase; }}
+    .filter-bar {{ display: flex; gap: 7px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }}
+    .search-input {{ background: #0f172a; border: 1px solid #475569; color: #f8fafc; padding: 6px 10px; border-radius: 6px; font-size: 13px; width: 125px; text-transform: uppercase; }}
     .f-btn {{ background: #334155; color: #e2e8f0; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }}
     .f-btn:hover, .f-btn.active {{ background: #0ea5e9; color: #fff; }}
+    .f-btn.star-btn {{ background: rgba(234, 179, 8, 0.2); color: #facc15; border: 1px solid #ca8a04; }}
+    .f-btn.star-btn.active, .f-btn.star-btn:hover {{ background: #eab308; color: #0f172a; }}
     .grid {{ display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; align-items: start; }}
-    .card {{ background: #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }}
-    .card h2 {{ margin: 0 0 12px 0; font-size: 16px; color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }}
-    .table-wrap {{ max-height: 520px; overflow-y: auto; }}
-    table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
-    th, td {{ padding: 9px 7px; text-align: left; border-bottom: 1px solid #334155; }}
-    th {{ color: #94a3b8; font-weight: 600; position: sticky; top: 0; background: #1e293b; z-index: 1; }}
-    tr:hover {{ background: #263349; }}
-    .ticker {{ color: #38bdf8; font-weight: 700; }}
-    .badge {{ padding: 3px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; white-space: nowrap; }}
-    .badge.cekic {{ background: rgba(249, 115, 22, 0.2); color: #fb923c; border: 1px solid #ea580c; }}
-    .badge.ikilidip {{ background: rgba(20, 184, 166, 0.2); color: #2dd4bf; border: 1px solid #0d9488; }}
-    .badge.tobo {{ background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #0284c7; }}
-    .badge.ok {{ background: rgba(22, 163, 74, 0.2); color: #4ade80; }}
-    .badge.retest {{ background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid #9333ea; }}
-    .badge.warn {{ background: rgba(234, 179, 8, 0.2); color: #facc15; }}
-    .badge.no {{ background: rgba(220, 38, 38, 0.2); color: #f87171; }}
-    .chart-box {{ text-align: center; background: #0f172a; border-radius: 8px; padding: 8px; }}
-    .chart-box img {{ width: 100%; height: auto; border-radius: 6px; }}
-    .tv-btn {{ background: #0ea5e9; color: #fff; text-decoration: none; font-size: 12px; padding: 5px 10px; border-radius: 6px; font-weight: 600; }}
-    .tv-btn:hover {{ background: #0284c7; }}
-    .kap-item {{ padding: 10px 0; border-bottom: 1px solid #334155; }}
-    .kap-item a {{ color: #e2e8f0; text-decoration: none; font-weight: 500; font-size: 14px; }}
-    .kap-item a:hover {{ color: #38bdf8; text-decoration: underline; }}
-    .kap-date {{ color: #94a3b8; font-size: 11px; margin-top: 3px; }}
-    @media (max-width: 1100px) {{ .grid {{ grid-template-columns: 1fr; }} }}
-</style>
-</head>
-<body>
-<div class="container">
-    <div class="header">
-        <div>
-            <h1>📊 MTN FİNANS — Tüm BIST Tarayıcı & KAP Paneli</h1>
-            <span style="color:#94a3b8; font-size:12px;">Son Güncelleme: {zaman} | {taranan_sayi} hisse tarandı, temizlenmiş {len(teknik_liste)} sinyal</span>
-        </div>
-        <div class="barometre">{xu_metin}</div>
-    </div>
-
-    <div class="grid">
-        <div class="card">
-            <h2><span>🔥 Tüm BIST Sinyalleri (RSI & MACD Onaylı)</span></h2>
-            <div class="filter-bar">
-                <input type="text" id="aramaKutusu" class="search-input" placeholder="Hisse ara..." onkeyup="filtrele()">
-                <button class="f-btn active" onclick="kategoriSec('hepsi', this)">Tümü</button>
-                <button class="f-btn" onclick="kategoriSec('cekic', this)">Çekiç + Teyit</button>
-                <button class="f-btn" onclick="kategoriSec('ikilidip', this)">İkili Dip (W)</button>
-                <button class="f-btn" onclick="kategoriSec('tobo', this)">TOBO / Zikzak</button>
-                <button class="f-btn" onclick="kategoriSec('ok', this)">Güçlü</button>
-                <button class="f-btn" onclick="kategoriSec('retest', this)">Retest</button>
-                <button class="f-btn" onclick="kategoriSec('warn', this)">Dönüş</button>
-            </div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Hisse</th>
-                            <th>Fiyat</th>
-                            <th>Günlük</th>
-                            <th>Hacim/20G</th>
-                            <th>RSI(14)</th>
-                            <th>MACD</th>
-                            <th>45G Dip</th>
-                            <th>Sinyal</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {satirlar_html}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="card">
-            <h2>
-                <span id="aktif-baslik">📉 Grafik: {varsayilan['hisse']}</span>
-                <a id="tv-dis-link" href="https://tr.tradingview.com/chart/?symbol=BIST:{varsayilan['hisse']}" target="_blank" class="tv-btn">Canlı TradingView'da Aç ↗</a>
-            </h2>
-            <div class="chart-box">
-                <img id="aktif-grafik" src="{varsayilan['grafik']}" alt="Grafik">
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <h2>📰 Son 24 Saat — A Sınıfı KAP Haberleri ({len(kap_liste)} adet)</h2>
-        {kap_html}
-    </div>
-</div>
-
-<script>
-let seciliKategori = 'hepsi';
-
-function grafikGoster(sembol, imgYolu) {{
-    document.getElementById('aktif-baslik').innerText = '📉 Grafik: ' + sembol;
-    document.getElementById('tv-dis-link').href = 'https://tr.tradingview.com/chart/?symbol=BIST:' + sembol;
-    document.getElementById('aktif-grafik').src = imgYolu;
-}}
-
-function kategoriSec(kat, btn) {{
-    seciliKategori = kat;
-    document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    filtrele();
-}}
-
-function filtrele() {{
-    const aranan = document.getElementById('aramaKutusu').value.toUpperCase();
-    document.querySelectorAll('.hisse-satir').forEach(satir => {{
-        const kod = satir.getAttribute('data-hisse');
-        const durum = satir.getAttribute('data-durum');
-        const metinUyum = kod.includes(aranan);
-        const katUyum = (seciliKategori === 'hepsi' || durum === seciliKategori);
-        satir.style.display = (metinUyum && katUyum) ? '' : 'none';
-    }});
-}}
-</script>
-</body>
-</html>
-"""
-    dosya_yolu = os.path.abspath("index.html")
-    with open(dosya_yolu, "w", encoding="utf-8") as f:
-        f.write(html)
-    return dosya_yolu
-
-
-if __name__ == "__main__":
-    print("1/3 - BIST 100 (XU100) piyasa yönü kontrol ediliyor...")
-    xu100 = bist100_barometre()
-    print("2/3 - Tüm BIST taranıyor (Çekiç + İkili Dip + TOBO + RSI/MACD)...")
-    teknik, taranan = teknik_tarama()
-    print("3/3 - Son 24 saatteki A Sınıfı KAP haberleri taranıyor...")
-    kap = kap_tarama()
-    yol = html_olustur(teknik, kap, taranan, xu100)
-    print(f"Hazır: {yol}")
-    if os.environ.get("GITHUB_ACTIONS") != "true":
-        webbrowser.open("file://" + yol)
+    
