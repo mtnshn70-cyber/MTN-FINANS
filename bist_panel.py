@@ -119,7 +119,101 @@ def rsi_ve_macd_hesapla(close_serisi):
     return round(son_rsi, 1), macd_durum, macd_sinif
 
 
+def cekic_teyit_kontrol(df):
+    """
+    1. Video Stratejisi: Düşüş dibinde Çekiç (Hammer) + Ertesi gün zirve üstü yeşil teyit mumu.
+    """
+    if len(df) < 20:
+        return False
+
+    cekic = df.iloc[-2]
+    teyit = df.iloc[-1]
+
+    c_open = float(cekic["Open"])
+    c_close = float(cekic["Close"])
+    c_high = float(cekic["High"])
+    c_low = float(cekic["Low"])
+
+    toplam_boy = c_high - c_low
+    if toplam_boy <= 0:
+        return False
+
+    govde = abs(c_close - c_open)
+    alt_fitil = min(c_open, c_close) - c_low
+    ust_fitil = c_high - max(c_open, c_close)
+
+    # Kural 1: Alt fitil gövdenin en az 2 katı, üst fitil çok küçük (neredeyse yok)
+    cekic_sarti = (
+        alt_fitil >= max(govde * 2.0, toplam_boy * 0.55)
+        and ust_fitil <= toplam_boy * 0.15
+    )
+
+    # Kural 2: Belirgin düşüş dibinde oluşmalı (çekicin dibi son 15 günün dibine çok yakın)
+    son15_dip = float(df["Low"].iloc[-16:-1].min())
+    son15_tepe = float(df["High"].iloc[-16:-1].max())
+    dusus_dibinde = (c_low <= son15_dip * 1.03) and (son15_tepe > c_low * 1.07)
+
+    # Kural 3: Ertesi gün (bugün) yeşil mum ve çekicin zirvesi (High) üzerinde kapanış
+    t_open = float(teyit["Open"])
+    t_close = float(teyit["Close"])
+    teyit_sarti = (t_close > t_open) and (t_close > c_high)
+
+    return cekic_sarti and dusus_dibinde and teyit_sarti
+
+
+def ikili_dip_kontrol(df):
+    """
+    2. Video Stratejisi: İkili Dip (W) + Boyun Çizgisi Kırılımı.
+    """
+    if len(df) < 45:
+        return False
+
+    pencere = df.tail(55).reset_index(drop=True)
+    n = len(pencere)
+    fiyat = float(pencere["Close"].iloc[-1])
+    onceki_kapanis = float(pencere["Close"].iloc[-2])
+
+    # İlk dip (pencerenin ilk yarısı) ve ikinci dip (ikinci yarısı)
+    ilk_yari = pencere.iloc[: n // 2]
+    ikinci_yari = pencere.iloc[n // 2 : -1]
+
+    idx1 = int(ilk_yari["Low"].idxmin())
+    idx2 = int(ikinci_yari["Low"].idxmin())
+
+    # İki dip arasında en az 8 işlem günü olmalı (dar yapıları ele)
+    if (idx2 - idx1) < 8:
+        return False
+
+    dip1 = float(pencere.loc[idx1, "Low"])
+    dip2 = float(pencere.loc[idx2, "Low"])
+
+    # İki dip birbirine yakın olmalı (%4 tolerans) ve 2. dip belirgin şekilde aşağı kırmamalı
+    if not (dip1 * 0.96 <= dip2 <= dip1 * 1.04):
+        return False
+
+    # İki dip arasındaki tepki zirvesi = Boyun Çizgisi (Neckline)
+    ara_bolge = pencere.iloc[idx1 : idx2 + 1]
+    boyun = float(ara_bolge["High"].max())
+
+    # Boyun çizgisi diplerden en az %6 yukarıda olmalı (gerçek bir W yapısı)
+    if boyun < max(dip1, dip2) * 1.06:
+        return False
+
+    # Boyun çizgisi yeni kırılmış (üzerinde kapanış gelmiş ve boyundan çok uzaklaşmamış)
+    boyun_kirilimi = (fiyat >= boyun) and (fiyat <= boyun * 1.06) and (onceki_kapanis <= boyun * 1.02)
+
+    return boyun_kirilimi
+
+
 def formasyon_bul(df, fiyat, degisim, sma20, sma50, hacim_orani):
+    # 1. Yeni Eklenen: Çekiç (Hammer) + Teyit Mumu
+    if cekic_teyit_kontrol(df):
+        return "Çekiç + Teyit", "cekic"
+
+    # 2. Yeni Eklenen: İkili Dip (W) Boyun Kırılımı
+    if degisim >= 0 and ikili_dip_kontrol(df):
+        return "İkili Dip (W)", "ikilidip"
+
     son60 = df.tail(60)
     dip_60 = float(son60["Low"].min())
     tepe_60 = float(son60["High"].max())
@@ -257,10 +351,10 @@ def teknik_tarama():
         except Exception:
             continue
 
-    sira = {"tobo": 4, "ok": 3, "retest": 2, "warn": 1}
+    sira = {"cekic": 6, "ikilidip": 5, "tobo": 4, "ok": 3, "retest": 2, "warn": 1}
     sonuclar.sort(key=lambda x: (sira.get(x["durum_sinif"], 0), x["hacim_orani"]), reverse=True)
 
-    en_iyiler = sonuclar[:60]
+    en_iyiler = sonuclar[:65]
     print(f"   Toplam {len(sonuclar)} temiz sinyal bulundu. En güçlü {len(en_iyiler)} hissenin grafiği çiziliyor...")
     for item in en_iyiler:
         item["grafik"] = grafik_ciz(item["hisse"], item["df"])
@@ -338,8 +432,8 @@ def html_olustur(teknik_liste, kap_liste, taranan_sayi, xu100):
     .header h1 {{ margin: 0; font-size: 22px; color: #f8fafc; }}
     .barometre {{ background: #1e293b; border: 1px solid {xu100['renk']}; color: {xu100['renk']}; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }}
     .filter-bar {{ display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }}
-    .search-input {{ background: #0f172a; border: 1px solid #475569; color: #f8fafc; padding: 6px 10px; border-radius: 6px; font-size: 13px; width: 140px; text-transform: uppercase; }}
-    .f-btn {{ background: #334155; color: #e2e8f0; border: none; padding: 6px 11px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }}
+    .search-input {{ background: #0f172a; border: 1px solid #475569; color: #f8fafc; padding: 6px 10px; border-radius: 6px; font-size: 13px; width: 130px; text-transform: uppercase; }}
+    .f-btn {{ background: #334155; color: #e2e8f0; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }}
     .f-btn:hover, .f-btn.active {{ background: #0ea5e9; color: #fff; }}
     .grid {{ display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; align-items: start; }}
     .card {{ background: #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }}
@@ -351,6 +445,8 @@ def html_olustur(teknik_liste, kap_liste, taranan_sayi, xu100):
     tr:hover {{ background: #263349; }}
     .ticker {{ color: #38bdf8; font-weight: 700; }}
     .badge {{ padding: 3px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; white-space: nowrap; }}
+    .badge.cekic {{ background: rgba(249, 115, 22, 0.2); color: #fb923c; border: 1px solid #ea580c; }}
+    .badge.ikilidip {{ background: rgba(20, 184, 166, 0.2); color: #2dd4bf; border: 1px solid #0d9488; }}
     .badge.tobo {{ background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #0284c7; }}
     .badge.ok {{ background: rgba(22, 163, 74, 0.2); color: #4ade80; }}
     .badge.retest {{ background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid #9333ea; }}
@@ -383,6 +479,8 @@ def html_olustur(teknik_liste, kap_liste, taranan_sayi, xu100):
             <div class="filter-bar">
                 <input type="text" id="aramaKutusu" class="search-input" placeholder="Hisse ara..." onkeyup="filtrele()">
                 <button class="f-btn active" onclick="kategoriSec('hepsi', this)">Tümü</button>
+                <button class="f-btn" onclick="kategoriSec('cekic', this)">Çekiç + Teyit</button>
+                <button class="f-btn" onclick="kategoriSec('ikilidip', this)">İkili Dip (W)</button>
                 <button class="f-btn" onclick="kategoriSec('tobo', this)">TOBO / Zikzak</button>
                 <button class="f-btn" onclick="kategoriSec('ok', this)">Güçlü</button>
                 <button class="f-btn" onclick="kategoriSec('retest', this)">Retest</button>
@@ -465,10 +563,11 @@ function filtrele() {{
 if __name__ == "__main__":
     print("1/3 - BIST 100 (XU100) piyasa yönü kontrol ediliyor...")
     xu100 = bist100_barometre()
-    print("2/3 - Tüm BIST taranıyor (RSI + MACD + Temiz Formasyon)...")
+    print("2/3 - Tüm BIST taranıyor (Çekiç + İkili Dip + TOBO + RSI/MACD)...")
     teknik, taranan = teknik_tarama()
     print("3/3 - Son 24 saatteki A Sınıfı KAP haberleri taranıyor...")
     kap = kap_tarama()
     yol = html_olustur(teknik, kap, taranan, xu100)
-    print(f"Hazır! Chrome/tarayıcı açılıyor: {yol}")
-    #webbrowser.open("file://" + yol)
+    print(f"Hazır: {yol}")
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        webbrowser.open("file://" + yol)
