@@ -120,7 +120,7 @@ def rsi_ve_macd_hesapla(close_serisi):
 
 
 def cekic_teyit_kontrol(df):
-    """1. Video Stratejisi: Düşüş dibinde Çekiç (Hammer) + Ertesi gün zirve üstü yeşil teyit mumu."""
+    """Düşüş dibinde Çekiç (Hammer) + Ertesi gün zirve üstü yeşil teyit mumu."""
     if len(df) < 20:
         return False
 
@@ -157,7 +157,7 @@ def cekic_teyit_kontrol(df):
 
 
 def ikili_dip_kontrol(df):
-    """2. Video Stratejisi: İkili Dip (W) + Boyun Çizgisi Kırılımı."""
+    """İkili Dip (W) + Boyun Çizgisi Kırılımı."""
     if len(df) < 45:
         return False
 
@@ -314,7 +314,6 @@ def teknik_tarama():
 
                     rsi_val, macd_durum, macd_sinif = rsi_ve_macd_hesapla(df["Close"])
 
-                    # ⭐ YILDIZ ADAY KONTROLÜ (5'li Kusursuz Süzgeç)
                     yildiz_aday = (
                         durum_sinif in ("cekic", "ikilidip", "ok", "tobo")
                         and macd_sinif in ("ok", "tobo")
@@ -345,7 +344,6 @@ def teknik_tarama():
             continue
 
     sira = {"cekic": 6, "ikilidip": 5, "tobo": 4, "ok": 3, "retest": 2, "warn": 1}
-    # Yıldız adaylar daima en üstte sıralanır
     sonuclar.sort(key=lambda x: (1 if x["yildiz"] else 0, sira.get(x["durum_sinif"], 0), x["hacim_orani"]), reverse=True)
 
     en_iyiler = sonuclar[:65]
@@ -389,7 +387,7 @@ def html_olustur(teknik_liste, kap_liste, taranan_sayi, xu100):
         rsi_renk = "#f87171" if s["rsi"] >= 70 else ("#4ade80" if 45 <= s["rsi"] <= 68 else "#94a3b8")
         yildiz_flag = "evet" if s["yildiz"] else "hayir"
         satir_class = "hisse-satir yildiz-row" if s["yildiz"] else "hisse-satir"
-        yildiz_rozet = '<span class="star-tag" title="Yıldız Aday: Formasyon + MACD + RSI(45-68) + Hacim 1.2x+">⭐</span> ' if s["yildiz"] else ""
+        yildiz_rozet = '<span class="star-tag" title="Yıldız Aday">⭐</span> ' if s["yildiz"] else ""
 
         satirlar_html += f"""
         <tr class="{satir_class}" data-hisse="{s['hisse']}" data-durum="{s['durum_sinif']}" data-yildiz="{yildiz_flag}" onclick="grafikGoster('{s['hisse']}', '{s['grafik']}')" style="cursor:pointer;">
@@ -436,7 +434,7 @@ def html_olustur(teknik_liste, kap_liste, taranan_sayi, xu100):
     .f-btn.star-btn {{ background: rgba(234, 179, 8, 0.2); color: #facc15; border: 1px solid #ca8a04; }}
     .f-btn.star-btn.active, .f-btn.star-btn:hover {{ background: #eab308; color: #0f172a; }}
     .grid {{ display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; align-items: start; }}
-        .card {{ background: #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }}
+    .card {{ background: #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }}
     .card h2 {{ margin: 0 0 12px 0; font-size: 16px; color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }}
     .table-wrap {{ max-height: 520px; overflow-y: auto; }}
     table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
@@ -579,4 +577,3 @@ if __name__ == "__main__":
     print(f"Hazır: {yol}")
     if os.environ.get("GITHUB_ACTIONS") != "true":
         webbrowser.open("file://" + yol)
-
