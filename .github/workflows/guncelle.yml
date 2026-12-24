@@ -1,0 +1,38 @@
+name: MTN Finans Guncelle
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Hafta içi TR saatiyle 10:15, 13:30 ve 18:15'te otomatik çalışır (UTC+3)
+    - cron: '15 7 * * 1-5'
+    - cron: '30 10 * * 1-5'
+    - cron: '15 15 * * 1-5'
+
+permissions:
+  contents: write
+
+jobs:
+  tarama:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dosyalari cek
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Kutuphaneleri yukle
+        run: pip install -r requirements.txt
+
+      - name: BIST Taramasini Calistir
+        run: python bist_panel.py
+
+      - name: Sonuclari Yayinla
+        run: |
+          git config user.name "MTN Finans Bot"
+          git config user.email "bot@mtnfinans.local"
+          git add index.html mtn_grafikler/
+          git commit -m "Otomatik BIST guncellemesi" || exit 0
+          git push
