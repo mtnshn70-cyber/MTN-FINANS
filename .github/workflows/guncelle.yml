@@ -3,10 +3,10 @@ name: MTN Finans Guncelle
 on:
   workflow_dispatch:
   schedule:
-    # Hafta içi TR saatiyle 10:15, 13:30 ve 18:15'te otomatik çalışır (UTC+3)
-    - cron: '15 7 * * 1-5'
+    # Hafta içi TR saatiyle 11:00, 13:30 ve 18:30'te otomatik çalışır (UTC+3)
+    - cron: '0 8 * * 1-5'
     - cron: '30 10 * * 1-5'
-    - cron: '15 15 * * 1-5'
+    - cron: '30 15 * * 1-5'
 
 permissions:
   contents: write

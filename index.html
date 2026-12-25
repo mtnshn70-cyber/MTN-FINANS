@@ -4,65 +4,60 @@
 <meta charset="UTF-8">
 <title>MTN FİNANS — Tüm BIST Tarayıcı</title>
 <style>
-    * { box-sizing: border-box; }
-    body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 18px; }
-    .container { max-width: 1620px; margin: 0 auto; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #334155; padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
-    .header h1 { margin: 0; font-size: 22px; color: #f8fafc; }
-    .barometre { background: #1e293b; border: 1px solid #4ade80; color: #4ade80; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
-    .filter-bar { display: flex; gap: 7px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
-    .search-input { background: #0f172a; border: 1px solid #475569; color: #f8fafc; padding: 6px 10px; border-radius: 6px; font-size: 13px; width: 125px; text-transform: uppercase; }
-    .f-btn { background: #334155; color: #e2e8f0; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .f-btn:hover, .f-btn.active { background: #0ea5e9; color: #fff; }
-    .f-btn.star-btn { background: rgba(234, 179, 8, 0.2); color: #facc15; border: 1px solid #ca8a04; }
-    .f-btn.star-btn.active, .f-btn.star-btn:hover { background: #eab308; color: #0f172a; }
-    .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; align-items: start; }
-    .card { background: #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
-    .card h2 { margin: 0 0 12px 0; font-size: 16px; color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-    .table-wrap { max-height: 520px; overflow-y: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 9px 7px; text-align: left; border-bottom: 1px solid #334155; }
-    th { color: #94a3b8; font-weight: 600; position: sticky; top: 0; background: #1e293b; z-index: 1; }
-    tr:hover { background: #263349; }
-    tr.yildiz-row { background: rgba(234, 179, 8, 0.08); }
-    tr.yildiz-row:hover { background: rgba(234, 179, 8, 0.16); }
-    .star-tag { font-size: 13px; }
-    .ticker { color: #38bdf8; font-weight: 700; }
-    .badge { padding: 3px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; white-space: nowrap; }
-    .badge.cekic { background: rgba(249, 115, 22, 0.2); color: #fb923c; border: 1px solid #ea580c; }
-    .badge.ikilidip { background: rgba(20, 184, 166, 0.2); color: #2dd4bf; border: 1px solid #0d9488; }
-    .badge.tobo { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #0284c7; }
-    .badge.ok { background: rgba(22, 163, 74, 0.2); color: #4ade80; }
-    .badge.retest { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid #9333ea; }
-    .badge.warn { background: rgba(234, 179, 8, 0.2); color: #facc15; }
-    .badge.no { background: rgba(220, 38, 38, 0.2); color: #f87171; }
-    .chart-box { text-align: center; background: #0f172a; border-radius: 8px; padding: 8px; }
-    .chart-box img { width: 100%; height: auto; border-radius: 6px; }
-    .tv-btn { background: #0ea5e9; color: #fff; text-decoration: none; font-size: 12px; padding: 5px 10px; border-radius: 6px; font-weight: 600; }
-    .tv-btn:hover { background: #0284c7; }
-    .kap-item { padding: 10px 0; border-bottom: 1px solid #334155; }
-    .kap-item a { color: #e2e8f0; text-decoration: none; font-weight: 500; font-size: 14px; }
-    .kap-item a:hover { color: #38bdf8; text-decoration: underline; }
-    .kap-date { color: #94a3b8; font-size: 11px; margin-top: 3px; }
-    @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap');
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:#0c1824;color:#e8eef4;font-family:Archivo,'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+.container{max-width:1620px;margin:auto}
+.header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.header h1{margin:0 0 4px;font-size:38px;font-weight:800;font-stretch:125%;letter-spacing:-.02em}
+.barometre{border-left:4px solid #e3b04b;background:#14263a;padding:12px 18px;font-size:16px;font-weight:700}
+.isi{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:2px;margin-bottom:18px}
+.isi button{border:0;color:#fff;padding:8px 2px;font:700 12px Archivo,sans-serif;cursor:pointer}
+.isi small{display:block;font-weight:400}
+.isi button:hover,button:focus-visible,th:hover{outline:2px solid #e3b04b}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:start}
+.card{background:#14263a;border:1px solid #24405c;border-radius:6px;padding:16px;margin-bottom:18px}
+.grid .card:last-child{position:sticky;top:12px}
+.card h2{margin:0 0 12px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.search-input,.f-btn{background:#0c1824;border:1px solid #24405c;color:#e8eef4;padding:7px 11px;border-radius:4px;font:600 12px Archivo,sans-serif;cursor:pointer}
+.f-btn.active{background:#e3b04b;border-color:#e3b04b;color:#0c1824}
+.table-wrap{max-height:640px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px 7px;text-align:left;border-bottom:1px solid #24405c}
+th{position:sticky;top:0;background:#14263a;color:#93a9bf;cursor:pointer}
+tbody tr:hover,tr.secili{background:#1d3650}
+tr.secili td:first-child{box-shadow:inset 3px 0 #e3b04b}
+.ticker{font-size:14px;font-weight:800}
+.badge{padding:3px 8px;border-radius:3px;font-size:11px;font-weight:700;white-space:nowrap;border:1px solid currentColor}
+.wyckoff{color:#f08ac0}.cekic{color:#ff9f5a}.ikilidip{color:#4fd8c4}.tobo{color:#6cc4ff}.ok{color:#2fbf8f}.retest{color:#bd9cf5}.warn{color:#e3b04b}.no{color:#e5606b}
+.chart-box img{width:100%;border-radius:4px}
+.tv-btn{background:#e3b04b;color:#0c1824;text-decoration:none;font-size:12px;padding:7px 12px;border-radius:4px}
+.kap-item{padding:10px 0;border-bottom:1px solid #24405c}
+.kap-item a{color:#e8eef4;text-decoration:none}.kap-item a:hover{color:#e3b04b}
+.kap-date{color:#93a9bf;font-size:11px;margin-top:3px}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}.grid .card:last-child{position:static}body{padding:12px}}
 </style>
 </head>
 <body>
 <div class="container">
     <div class="header">
         <div>
-            <h1>📊 MTN FİNANS — Tüm BIST Tarayıcı & KAP Paneli</h1>
-            <span style="color:#94a3b8; font-size:12px;">Son Güncelleme: 24.12.2026 16:05 | 107 hisse tarandı, 18 sinyal (1 ⭐ Yıldız Aday)</span>
+            <h1>MTN Finans</h1>
+            <span style="color:#94a3b8; font-size:12px;">Son Güncelleme: 25.12.2026 10:52 | 632 hisse tarandı, 65 sinyal (5 ⭐ Yıldız Aday)</span>
         </div>
-        <div class="barometre">XU100: 11094 (+1.32%) — Risk İştahı Açık (SMA20 Üstü)</div>
+        <div class="barometre">XU100: 11081 (-0.12%) — Yükselişte Düzeltme (SMA20 Üstü)</div>
     </div>
+
+    <div class="isi"><button style="background:#137a5a" onclick="isiSec('SEYKM')">SEYKM<small>+20.9%</small></button><button style="background:#137a5a" onclick="isiSec('ONCSM')">ONCSM<small>+20.9%</small></button><button style="background:#137a5a" onclick="isiSec('LKMNH')">LKMNH<small>+20.2%</small></button><button style="background:#137a5a" onclick="isiSec('ECILC')">ECILC<small>+18.8%</small></button><button style="background:#137a5a" onclick="isiSec('GENIL')">GENIL<small>+17.5%</small></button><button style="background:#137a5a" onclick="isiSec('SERNT')">SERNT<small>+16.5%</small></button><button style="background:#137a5a" onclick="isiSec('SELEC')">SELEC<small>+15.9%</small></button><button style="background:#137a5a" onclick="isiSec('ZRGYO')">ZRGYO<small>+15.2%</small></button><button style="background:#137a5a" onclick="isiSec('ORZAX')">ORZAX<small>+14.9%</small></button><button style="background:#137a5a" onclick="isiSec('NETGL')">NETGL<small>+13.7%</small></button><button style="background:#137a5a" onclick="isiSec('ISSEN')">ISSEN<small>+13.5%</small></button><button style="background:#137a5a" onclick="isiSec('MRGYO')">MRGYO<small>+13.0%</small></button><button style="background:#137a5a" onclick="isiSec('KTLEV')">KTLEV<small>+12.8%</small></button><button style="background:#137a5a" onclick="isiSec('BEGYO')">BEGYO<small>+12.2%</small></button><button style="background:#137a5a" onclick="isiSec('RNPOL')">RNPOL<small>+12.2%</small></button><button style="background:#137a5a" onclick="isiSec('DMRGD')">DMRGD<small>+11.8%</small></button><button style="background:#137a5a" onclick="isiSec('DEVA')">DEVA<small>+11.5%</small></button><button style="background:#137a5a" onclick="isiSec('MARTI')">MARTI<small>+11.5%</small></button><button style="background:#137a5a" onclick="isiSec('MEDTR')">MEDTR<small>+11.4%</small></button><button style="background:#137a5a" onclick="isiSec('KCAER')">KCAER<small>+9.9%</small></button><button style="background:#137a5a" onclick="isiSec('EGEGY')">EGEGY<small>+9.8%</small></button><button style="background:#137a5a" onclick="isiSec('INTEM')">INTEM<small>+9.3%</small></button><button style="background:#137a5a" onclick="isiSec('DGNMO')">DGNMO<small>+8.7%</small></button><button style="background:#137a5a" onclick="isiSec('QUICK')">QUICK<small>+6.5%</small></button><button style="background:#137a5a" onclick="isiSec('FRIGO')">FRIGO<small>+6.3%</small></button><button style="background:#137a5a" onclick="isiSec('ARFYE')">ARFYE<small>+5.8%</small></button><button style="background:#137a5a" onclick="isiSec('KRGYO')">KRGYO<small>+5.7%</small></button><button style="background:#137a5a" onclick="isiSec('VEYAS')">VEYAS<small>+5.5%</small></button><button style="background:#137a5a" onclick="isiSec('CASA')">CASA<small>+5.3%</small></button><button style="background:#137a5a" onclick="isiSec('FLAP')">FLAP<small>+4.8%</small></button><button style="background:#137a5a" onclick="isiSec('EFOR')">EFOR<small>+4.5%</small></button><button style="background:#137a5a" onclick="isiSec('KIMMR')">KIMMR<small>+4.3%</small></button><button style="background:#137a5a" onclick="isiSec('ELITE')">ELITE<small>+4.2%</small></button><button style="background:#137a5a" onclick="isiSec('GLRMK')">GLRMK<small>+4.0%</small></button><button style="background:#137a5a" onclick="isiSec('BNTAS')">BNTAS<small>+3.7%</small></button><button style="background:#137a5a" onclick="isiSec('SARAE')">SARAE<small>+3.7%</small></button><button style="background:#137a5a" onclick="isiSec('MPARK')">MPARK<small>+3.7%</small></button><button style="background:#137a5a" onclick="isiSec('MHRGY')">MHRGY<small>+3.7%</small></button><button style="background:#137a5a" onclick="isiSec('KOTON')">KOTON<small>+3.5%</small></button><button style="background:#137a5a" onclick="isiSec('ARSAN')">ARSAN<small>+3.0%</small></button><button style="background:#1d5c50" onclick="isiSec('QNBTR')">QNBTR<small>+2.6%</small></button><button style="background:#1d5c50" onclick="isiSec('BTCIM')">BTCIM<small>+2.5%</small></button><button style="background:#1d5c50" onclick="isiSec('EUKYO')">EUKYO<small>+2.5%</small></button><button style="background:#1d5c50" onclick="isiSec('BLCYT')">BLCYT<small>+2.4%</small></button><button style="background:#1d5c50" onclick="isiSec('ISBTR')">ISBTR<small>+2.3%</small></button><button style="background:#1d5c50" onclick="isiSec('ENERY')">ENERY<small>+2.1%</small></button><button style="background:#1d5c50" onclick="isiSec('IMASM')">IMASM<small>+2.0%</small></button><button style="background:#1d5c50" onclick="isiSec('GSDHO')">GSDHO<small>+1.9%</small></button><button style="background:#1d5c50" onclick="isiSec('METEN')">METEN<small>+1.6%</small></button><button style="background:#1d5c50" onclick="isiSec('AHGAZ')">AHGAZ<small>+1.6%</small></button><button style="background:#1d5c50" onclick="isiSec('ADGYO')">ADGYO<small>+1.5%</small></button><button style="background:#1d5c50" onclick="isiSec('ASELS')">ASELS<small>+1.4%</small></button><button style="background:#1d5c50" onclick="isiSec('ENTRA')">ENTRA<small>+1.3%</small></button><button style="background:#1d5c50" onclick="isiSec('ALKIM')">ALKIM<small>+1.0%</small></button><button style="background:#1d5c50" onclick="isiSec('GARAN')">GARAN<small>+0.9%</small></button><button style="background:#1d5c50" onclick="isiSec('BIMAS')">BIMAS<small>+0.9%</small></button><button style="background:#1d5c50" onclick="isiSec('ENKAI')">ENKAI<small>+0.4%</small></button><button style="background:#1d5c50" onclick="isiSec('BLUME')">BLUME<small>+0.3%</small></button><button style="background:#71343f" onclick="isiSec('ALCAR')">ALCAR<small>-0.1%</small></button><button style="background:#71343f" onclick="isiSec('THYAO')">THYAO<small>-0.4%</small></button><button style="background:#71343f" onclick="isiSec('OZYSR')">OZYSR<small>-1.0%</small></button><button style="background:#71343f" onclick="isiSec('DOCO')">DOCO<small>-1.1%</small></button><button style="background:#71343f" onclick="isiSec('TOASO')">TOASO<small>-1.3%</small></button><button style="background:#71343f" onclick="isiSec('PGSUS')">PGSUS<small>-1.8%</small></button><button style="background:#71343f" onclick="isiSec('KRPLS')">KRPLS<small>-2.0%</small></button></div>
 
     <div class="grid">
         <div class="card">
-            <h2><span>🔥 Tüm BIST Sinyalleri (RSI & MACD Onaylı)</span></h2>
+            <h2><span>🔥 Tüm BIST Sinyalleri (Wyckoff + RSI & MACD Onaylı)</span></h2>
             <div class="filter-bar">
                 <input type="text" id="aramaKutusu" class="search-input" placeholder="Hisse ara..." onkeyup="filtrele()">
-                <button class="f-btn star-btn" onclick="kategoriSec('yildiz', this)">⭐ Yıldız Aday (1)</button>
+                <button class="f-btn star-btn" onclick="kategoriSec('yildiz', this)">⭐ Yıldız Aday (5)</button>
+                <button class="f-btn wyckoff-btn" onclick="kategoriSec('wyckoff', this)">Wyckoff (9)</button>
                 <button class="f-btn active" onclick="kategoriSec('hepsi', this)">Tümü</button>
                 <button class="f-btn" onclick="kategoriSec('cekic', this)">Çekiç + Teyit</button>
                 <button class="f-btn" onclick="kategoriSec('ikilidip', this)">İkili Dip (W)</button>
@@ -87,201 +82,718 @@
                     </thead>
                     <tbody>
                         
-        <tr class="hisse-satir yildiz-row" data-hisse="GENIL" data-durum="ok" data-yildiz="evet" onclick="grafikGoster('GENIL', 'mtn_grafikler/GENIL.png')" style="cursor:pointer;">
-            <td><span class="star-tag" title="Yıldız Aday">⭐</span> <strong class="ticker">GENIL</strong></td>
-            <td><strong>4.34</strong></td>
-            <td style="color:#4ade80; font-weight:600;">+9.87%</td>
-            <td>2.95x</td>
-            <td style="color:#4ade80; font-weight:600;">50.8</td>
+        <tr class="hisse-satir yildiz-row" data-hisse="MEDTR" data-durum="wyckoff" data-yildiz="evet" onclick="grafikGoster('MEDTR', 'mtn_grafikler/MEDTR.png')" style="cursor:pointer;">
+            <td><span class="star-tag" title="Yıldız Aday">⭐</span> <strong class="ticker">MEDTR</strong></td>
+            <td><strong>17.53</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+11.44%</td>
+            <td>5.54x</td>
+            <td style="color:#4ade80; font-weight:600;">55.5</td>
+            <td><span class="badge ok">AL Kesişimi</span></td>
+            <td>+14.1%</td>
+            <td><span class="badge wyckoff">Wyckoff Sarsıntı (C)</span></td>
+        </tr>
+        
+        <tr class="hisse-satir yildiz-row" data-hisse="ORZAX" data-durum="tobo" data-yildiz="evet" onclick="grafikGoster('ORZAX', 'mtn_grafikler/ORZAX.png')" style="cursor:pointer;">
+            <td><span class="star-tag" title="Yıldız Aday">⭐</span> <strong class="ticker">ORZAX</strong></td>
+            <td><strong>72.50</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+14.90%</td>
+            <td>1.47x</td>
+            <td style="color:#4ade80; font-weight:600;">62.7</td>
             <td><span class="badge tobo">Pozitif</span></td>
-            <td>+37.3%</td>
+            <td>+37.7%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir yildiz-row" data-hisse="ONCSM" data-durum="tobo" data-yildiz="evet" onclick="grafikGoster('ONCSM', 'mtn_grafikler/ONCSM.png')" style="cursor:pointer;">
+            <td><span class="star-tag" title="Yıldız Aday">⭐</span> <strong class="ticker">ONCSM</strong></td>
+            <td><strong>7.99</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+20.88%</td>
+            <td>1.24x</td>
+            <td style="color:#4ade80; font-weight:600;">61.1</td>
+            <td><span class="badge ok">AL Kesişimi</span></td>
+            <td>+33.6%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir yildiz-row" data-hisse="ECILC" data-durum="ok" data-yildiz="evet" onclick="grafikGoster('ECILC', 'mtn_grafikler/ECILC.png')" style="cursor:pointer;">
+            <td><span class="star-tag" title="Yıldız Aday">⭐</span> <strong class="ticker">ECILC</strong></td>
+            <td><strong>48.12</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+18.76%</td>
+            <td>2.30x</td>
+            <td style="color:#4ade80; font-weight:600;">56.5</td>
+            <td><span class="badge ok">AL Kesişimi</span></td>
+            <td>+20.8%</td>
             <td><span class="badge ok">Güçlü (Hacimli)</span></td>
+        </tr>
+        
+        <tr class="hisse-satir yildiz-row" data-hisse="ISSEN" data-durum="ok" data-yildiz="evet" onclick="grafikGoster('ISSEN', 'mtn_grafikler/ISSEN.png')" style="cursor:pointer;">
+            <td><span class="star-tag" title="Yıldız Aday">⭐</span> <strong class="ticker">ISSEN</strong></td>
+            <td><strong>4.62</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+13.51%</td>
+            <td>1.74x</td>
+            <td style="color:#4ade80; font-weight:600;">58.6</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+25.2%</td>
+            <td><span class="badge ok">Güçlü (Hacimli)</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="ISBTR" data-durum="wyckoff" data-yildiz="hayir" onclick="grafikGoster('ISBTR', 'mtn_grafikler/ISBTR.png')" style="cursor:pointer;">
+            <td><strong class="ticker">ISBTR</strong></td>
+            <td><strong>350002.50</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+2.26%</td>
+            <td>1.22x</td>
+            <td style="color:#94a3b8; font-weight:600;">33.0</td>
+            <td><span class="badge no">Zayıf</span></td>
+            <td>+2.3%</td>
+            <td><span class="badge wyckoff">Wyckoff Sarsıntı (C)</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="SERNT" data-durum="wyckoff" data-yildiz="hayir" onclick="grafikGoster('SERNT', 'mtn_grafikler/SERNT.png')" style="cursor:pointer;">
+            <td><strong class="ticker">SERNT</strong></td>
+            <td><strong>4.31</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+16.49%</td>
+            <td>0.86x</td>
+            <td style="color:#94a3b8; font-weight:600;">43.6</td>
+            <td><span class="badge no">Zayıf</span></td>
+            <td>+23.5%</td>
+            <td><span class="badge wyckoff">Wyckoff Sarsıntı (C)</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="INTEM" data-durum="wyckoff" data-yildiz="hayir" onclick="grafikGoster('INTEM', 'mtn_grafikler/INTEM.png')" style="cursor:pointer;">
+            <td><strong class="ticker">INTEM</strong></td>
+            <td><strong>140.60</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+9.33%</td>
+            <td>0.81x</td>
+            <td style="color:#94a3b8; font-weight:600;">44.3</td>
+            <td><span class="badge no">Zayıf</span></td>
+            <td>+12.3%</td>
+            <td><span class="badge wyckoff">Wyckoff Sarsıntı (C)</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="KOTON" data-durum="wyckoff" data-yildiz="hayir" onclick="grafikGoster('KOTON', 'mtn_grafikler/KOTON.png')" style="cursor:pointer;">
+            <td><strong class="ticker">KOTON</strong></td>
+            <td><strong>7.45</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+3.47%</td>
+            <td>0.20x</td>
+            <td style="color:#94a3b8; font-weight:600;">39.7</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+4.9%</td>
+            <td><span class="badge wyckoff">Wyckoff Sarsıntı (C)</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="ALKIM" data-durum="wyckoff" data-yildiz="hayir" onclick="grafikGoster('ALKIM', 'mtn_grafikler/ALKIM.png')" style="cursor:pointer;">
+            <td><strong class="ticker">ALKIM</strong></td>
+            <td><strong>9.88</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+1.02%</td>
+            <td>0.12x</td>
+            <td style="color:#94a3b8; font-weight:600;">41.1</td>
+            <td><span class="badge no">Zayıf</span></td>
+            <td>+14.8%</td>
+            <td><span class="badge wyckoff">Wyckoff Sarsıntı (C)</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="BTCIM" data-durum="wyckoff" data-yildiz="hayir" onclick="grafikGoster('BTCIM', 'mtn_grafikler/BTCIM.png')" style="cursor:pointer;">
+            <td><strong class="ticker">BTCIM</strong></td>
+            <td><strong>1.62</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+2.53%</td>
+            <td>0.12x</td>
+            <td style="color:#94a3b8; font-weight:600;">44.7</td>
+            <td><span class="badge no">Zayıf</span></td>
+            <td>+19.1%</td>
+            <td><span class="badge wyckoff">Wyckoff Sarsıntı (C)</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="ADGYO" data-durum="wyckoff" data-yildiz="hayir" onclick="grafikGoster('ADGYO', 'mtn_grafikler/ADGYO.png')" style="cursor:pointer;">
+            <td><strong class="ticker">ADGYO</strong></td>
+            <td><strong>43.48</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+1.49%</td>
+            <td>0.05x</td>
+            <td style="color:#94a3b8; font-weight:600;">44.7</td>
+            <td><span class="badge no">Zayıf</span></td>
+            <td>+23.8%</td>
+            <td><span class="badge wyckoff">Wyckoff Sarsıntı (C)</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="BLCYT" data-durum="wyckoff" data-yildiz="hayir" onclick="grafikGoster('BLCYT', 'mtn_grafikler/BLCYT.png')" style="cursor:pointer;">
+            <td><strong class="ticker">BLCYT</strong></td>
+            <td><strong>1.28</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+2.40%</td>
+            <td>0.04x</td>
+            <td style="color:#94a3b8; font-weight:600;">39.5</td>
+            <td><span class="badge no">Zayıf</span></td>
+            <td>+5.8%</td>
+            <td><span class="badge wyckoff">Wyckoff Sarsıntı (C)</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="EUKYO" data-durum="cekic" data-yildiz="hayir" onclick="grafikGoster('EUKYO', 'mtn_grafikler/EUKYO.png')" style="cursor:pointer;">
+            <td><strong class="ticker">EUKYO</strong></td>
+            <td><strong>9.12</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+2.47%</td>
+            <td>0.06x</td>
+            <td style="color:#4ade80; font-weight:600;">57.3</td>
+            <td><span class="badge ok">AL Kesişimi</span></td>
+            <td>+42.5%</td>
+            <td><span class="badge cekic">Çekiç + Teyit</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="AHGAZ" data-durum="ikilidip" data-yildiz="hayir" onclick="grafikGoster('AHGAZ', 'mtn_grafikler/AHGAZ.png')" style="cursor:pointer;">
+            <td><strong class="ticker">AHGAZ</strong></td>
+            <td><strong>49.58</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+1.60%</td>
+            <td>0.34x</td>
+            <td style="color:#4ade80; font-weight:600;">61.4</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+19.7%</td>
+            <td><span class="badge ikilidip">İkili Dip (W)</span></td>
         </tr>
         
         <tr class="hisse-satir" data-hisse="ASELS" data-durum="ikilidip" data-yildiz="hayir" onclick="grafikGoster('ASELS', 'mtn_grafikler/ASELS.png')" style="cursor:pointer;">
             <td><strong class="ticker">ASELS</strong></td>
-            <td><strong>365.25</strong></td>
-            <td style="color:#4ade80; font-weight:600;">+1.74%</td>
-            <td>0.79x</td>
-            <td style="color:#4ade80; font-weight:600;">63.3</td>
+            <td><strong>364.00</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+1.39%</td>
+            <td>0.07x</td>
+            <td style="color:#4ade80; font-weight:600;">62.6</td>
             <td><span class="badge tobo">Pozitif</span></td>
-            <td>+17.6%</td>
+            <td>+17.2%</td>
             <td><span class="badge ikilidip">İkili Dip (W)</span></td>
         </tr>
         
-        <tr class="hisse-satir" data-hisse="KRPLS" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('KRPLS', 'mtn_grafikler/KRPLS.png')" style="cursor:pointer;">
-            <td><strong class="ticker">KRPLS</strong></td>
-            <td><strong>12.14</strong></td>
-            <td style="color:#4ade80; font-weight:600;">+0.75%</td>
-            <td>1.10x</td>
-            <td style="color:#4ade80; font-weight:600;">64.3</td>
+        <tr class="hisse-satir" data-hisse="KCAER" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('KCAER', 'mtn_grafikler/KCAER.png')" style="cursor:pointer;">
+            <td><strong class="ticker">KCAER</strong></td>
+            <td><strong>9.79</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+9.88%</td>
+            <td>1.45x</td>
+            <td style="color:#4ade80; font-weight:600;">52.9</td>
+            <td><span class="badge no">Zayıf</span></td>
+            <td>+21.8%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="GENIL" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('GENIL', 'mtn_grafikler/GENIL.png')" style="cursor:pointer;">
+            <td><strong class="ticker">GENIL</strong></td>
+            <td><strong>4.64</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+17.47%</td>
+            <td>1.05x</td>
+            <td style="color:#4ade80; font-weight:600;">56.5</td>
             <td><span class="badge tobo">Pozitif</span></td>
-            <td>+68.8%</td>
+            <td>+46.8%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="MPARK" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('MPARK', 'mtn_grafikler/MPARK.png')" style="cursor:pointer;">
+            <td><strong class="ticker">MPARK</strong></td>
+            <td><strong>457.50</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+3.68%</td>
+            <td>0.95x</td>
+            <td style="color:#4ade80; font-weight:600;">60.8</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+26.8%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="ENERY" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('ENERY', 'mtn_grafikler/ENERY.png')" style="cursor:pointer;">
+            <td><strong class="ticker">ENERY</strong></td>
+            <td><strong>16.85</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+2.12%</td>
+            <td>0.54x</td>
+            <td style="color:#94a3b8; font-weight:600;">68.7</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+43.8%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="ARFYE" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('ARFYE', 'mtn_grafikler/ARFYE.png')" style="cursor:pointer;">
+            <td><strong class="ticker">ARFYE</strong></td>
+            <td><strong>13.22</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+5.76%</td>
+            <td>0.39x</td>
+            <td style="color:#4ade80; font-weight:600;">64.8</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+69.9%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="VEYAS" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('VEYAS', 'mtn_grafikler/VEYAS.png')" style="cursor:pointer;">
+            <td><strong class="ticker">VEYAS</strong></td>
+            <td><strong>90.70</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+5.47%</td>
+            <td>0.36x</td>
+            <td style="color:#4ade80; font-weight:600;">67.4</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+102.9%</td>
             <td><span class="badge tobo">TOBO / Zikzak</span></td>
         </tr>
         
         <tr class="hisse-satir" data-hisse="KTLEV" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('KTLEV', 'mtn_grafikler/KTLEV.png')" style="cursor:pointer;">
             <td><strong class="ticker">KTLEV</strong></td>
-            <td><strong>11.55</strong></td>
-            <td style="color:#4ade80; font-weight:600;">+10.00%</td>
-            <td>1.09x</td>
-            <td style="color:#4ade80; font-weight:600;">56.2</td>
+            <td><strong>11.84</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+12.76%</td>
+            <td>0.34x</td>
+            <td style="color:#4ade80; font-weight:600;">57.0</td>
             <td><span class="badge no">Zayıf</span></td>
-            <td>+255.4%</td>
+            <td>+264.3%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="RNPOL" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('RNPOL', 'mtn_grafikler/RNPOL.png')" style="cursor:pointer;">
+            <td><strong class="ticker">RNPOL</strong></td>
+            <td><strong>2.40</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+12.15%</td>
+            <td>0.30x</td>
+            <td style="color:#4ade80; font-weight:600;">57.7</td>
+            <td><span class="badge no">Zayıf</span></td>
+            <td>+61.1%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="QUICK" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('QUICK', 'mtn_grafikler/QUICK.png')" style="cursor:pointer;">
+            <td><strong class="ticker">QUICK</strong></td>
+            <td><strong>53.95</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+6.52%</td>
+            <td>0.29x</td>
+            <td style="color:#4ade80; font-weight:600;">67.5</td>
+            <td><span class="badge ok">AL Kesişimi</span></td>
+            <td>+45.8%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="MHRGY" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('MHRGY', 'mtn_grafikler/MHRGY.png')" style="cursor:pointer;">
+            <td><strong class="ticker">MHRGY</strong></td>
+            <td><strong>2.54</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+3.67%</td>
+            <td>0.25x</td>
+            <td style="color:#f87171; font-weight:600;">70.2</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+68.2%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="ZRGYO" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('ZRGYO', 'mtn_grafikler/ZRGYO.png')" style="cursor:pointer;">
+            <td><strong class="ticker">ZRGYO</strong></td>
+            <td><strong>18.09</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+15.22%</td>
+            <td>0.25x</td>
+            <td style="color:#4ade80; font-weight:600;">60.2</td>
+            <td><span class="badge no">Zayıf</span></td>
+            <td>+28.8%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="METEN" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('METEN', 'mtn_grafikler/METEN.png')" style="cursor:pointer;">
+            <td><strong class="ticker">METEN</strong></td>
+            <td><strong>20.04</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+1.62%</td>
+            <td>0.18x</td>
+            <td style="color:#4ade80; font-weight:600;">50.0</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+3.2%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="DGNMO" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('DGNMO', 'mtn_grafikler/DGNMO.png')" style="cursor:pointer;">
+            <td><strong class="ticker">DGNMO</strong></td>
+            <td><strong>6.40</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+8.66%</td>
+            <td>0.17x</td>
+            <td style="color:#4ade80; font-weight:600;">58.8</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+50.2%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="FLAP" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('FLAP', 'mtn_grafikler/FLAP.png')" style="cursor:pointer;">
+            <td><strong class="ticker">FLAP</strong></td>
+            <td><strong>2.83</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+4.81%</td>
+            <td>0.14x</td>
+            <td style="color:#4ade80; font-weight:600;">59.9</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+49.8%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="NETGL" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('NETGL', 'mtn_grafikler/NETGL.png')" style="cursor:pointer;">
+            <td><strong class="ticker">NETGL</strong></td>
+            <td><strong>21.94</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+13.68%</td>
+            <td>0.14x</td>
+            <td style="color:#f87171; font-weight:600;">70.5</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+182.0%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="BNTAS" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('BNTAS', 'mtn_grafikler/BNTAS.png')" style="cursor:pointer;">
+            <td><strong class="ticker">BNTAS</strong></td>
+            <td><strong>4.99</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+3.74%</td>
+            <td>0.13x</td>
+            <td style="color:#4ade80; font-weight:600;">55.4</td>
+            <td><span class="badge ok">AL Kesişimi</span></td>
+            <td>+14.7%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="DMRGD" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('DMRGD', 'mtn_grafikler/DMRGD.png')" style="cursor:pointer;">
+            <td><strong class="ticker">DMRGD</strong></td>
+            <td><strong>9.69</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+11.76%</td>
+            <td>0.13x</td>
+            <td style="color:#f87171; font-weight:600;">71.8</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+73.3%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="IMASM" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('IMASM', 'mtn_grafikler/IMASM.png')" style="cursor:pointer;">
+            <td><strong class="ticker">IMASM</strong></td>
+            <td><strong>1.54</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+1.99%</td>
+            <td>0.13x</td>
+            <td style="color:#4ade80; font-weight:600;">62.4</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+32.8%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="SELEC" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('SELEC', 'mtn_grafikler/SELEC.png')" style="cursor:pointer;">
+            <td><strong class="ticker">SELEC</strong></td>
+            <td><strong>120.50</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+15.87%</td>
+            <td>0.13x</td>
+            <td style="color:#4ade80; font-weight:600;">64.5</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+115.0%</td>
             <td><span class="badge tobo">TOBO / Zikzak</span></td>
         </tr>
         
         <tr class="hisse-satir" data-hisse="GARAN" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('GARAN', 'mtn_grafikler/GARAN.png')" style="cursor:pointer;">
             <td><strong class="ticker">GARAN</strong></td>
-            <td><strong>140.70</strong></td>
-            <td style="color:#4ade80; font-weight:600;">+1.01%</td>
-            <td>1.06x</td>
-            <td style="color:#4ade80; font-weight:600;">53.1</td>
+            <td><strong>140.60</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+0.93%</td>
+            <td>0.12x</td>
+            <td style="color:#4ade80; font-weight:600;">52.9</td>
             <td><span class="badge tobo">Pozitif</span></td>
-            <td>+16.5%</td>
+            <td>+16.4%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="EFOR" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('EFOR', 'mtn_grafikler/EFOR.png')" style="cursor:pointer;">
+            <td><strong class="ticker">EFOR</strong></td>
+            <td><strong>14.19</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+4.49%</td>
+            <td>0.11x</td>
+            <td style="color:#4ade80; font-weight:600;">58.1</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+56.1%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="KRGYO" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('KRGYO', 'mtn_grafikler/KRGYO.png')" style="cursor:pointer;">
+            <td><strong class="ticker">KRGYO</strong></td>
+            <td><strong>3.73</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+5.67%</td>
+            <td>0.11x</td>
+            <td style="color:#4ade80; font-weight:600;">62.7</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+23.9%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="SARAE" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('SARAE', 'mtn_grafikler/SARAE.png')" style="cursor:pointer;">
+            <td><strong class="ticker">SARAE</strong></td>
+            <td><strong>40.46</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+3.74%</td>
+            <td>0.11x</td>
+            <td style="color:#4ade80; font-weight:600;">51.0</td>
+            <td><span class="badge no">Zayıf</span></td>
+            <td>+62.8%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="FRIGO" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('FRIGO', 'mtn_grafikler/FRIGO.png')" style="cursor:pointer;">
+            <td><strong class="ticker">FRIGO</strong></td>
+            <td><strong>2.18</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+6.34%</td>
+            <td>0.10x</td>
+            <td style="color:#4ade80; font-weight:600;">54.7</td>
+            <td><span class="badge no">Zayıf</span></td>
+            <td>+23.9%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="EGEGY" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('EGEGY', 'mtn_grafikler/EGEGY.png')" style="cursor:pointer;">
+            <td><strong class="ticker">EGEGY</strong></td>
+            <td><strong>20.58</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+9.76%</td>
+            <td>0.09x</td>
+            <td style="color:#4ade80; font-weight:600;">57.7</td>
+            <td><span class="badge no">Zayıf</span></td>
+            <td>+49.7%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="ELITE" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('ELITE', 'mtn_grafikler/ELITE.png')" style="cursor:pointer;">
+            <td><strong class="ticker">ELITE</strong></td>
+            <td><strong>16.60</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+4.21%</td>
+            <td>0.09x</td>
+            <td style="color:#4ade80; font-weight:600;">49.8</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+11.8%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="ARSAN" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('ARSAN', 'mtn_grafikler/ARSAN.png')" style="cursor:pointer;">
+            <td><strong class="ticker">ARSAN</strong></td>
+            <td><strong>3.06</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+3.03%</td>
+            <td>0.08x</td>
+            <td style="color:#4ade80; font-weight:600;">50.7</td>
+            <td><span class="badge no">Zayıf</span></td>
+            <td>+12.5%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="BLUME" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('BLUME', 'mtn_grafikler/BLUME.png')" style="cursor:pointer;">
+            <td><strong class="ticker">BLUME</strong></td>
+            <td><strong>30.56</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+0.26%</td>
+            <td>0.08x</td>
+            <td style="color:#4ade80; font-weight:600;">50.2</td>
+            <td><span class="badge no">Zayıf</span></td>
+            <td>+55.8%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="GLRMK" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('GLRMK', 'mtn_grafikler/GLRMK.png')" style="cursor:pointer;">
+            <td><strong class="ticker">GLRMK</strong></td>
+            <td><strong>118.30</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+4.05%</td>
+            <td>0.08x</td>
+            <td style="color:#4ade80; font-weight:600;">55.7</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+21.4%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="CASA" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('CASA', 'mtn_grafikler/CASA.png')" style="cursor:pointer;">
+            <td><strong class="ticker">CASA</strong></td>
+            <td><strong>38.74</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+5.27%</td>
+            <td>0.07x</td>
+            <td style="color:#4ade80; font-weight:600;">50.7</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+25.4%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="ENTRA" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('ENTRA', 'mtn_grafikler/ENTRA.png')" style="cursor:pointer;">
+            <td><strong class="ticker">ENTRA</strong></td>
+            <td><strong>4.63</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+1.31%</td>
+            <td>0.07x</td>
+            <td style="color:#4ade80; font-weight:600;">56.5</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+13.2%</td>
             <td><span class="badge tobo">TOBO / Zikzak</span></td>
         </tr>
         
         <tr class="hisse-satir" data-hisse="ENKAI" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('ENKAI', 'mtn_grafikler/ENKAI.png')" style="cursor:pointer;">
             <td><strong class="ticker">ENKAI</strong></td>
-            <td><strong>79.00</strong></td>
-            <td style="color:#4ade80; font-weight:600;">+0.51%</td>
-            <td>0.90x</td>
-            <td style="color:#4ade80; font-weight:600;">51.9</td>
+            <td><strong>78.90</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+0.38%</td>
+            <td>0.05x</td>
+            <td style="color:#4ade80; font-weight:600;">51.6</td>
             <td><span class="badge tobo">Pozitif</span></td>
-            <td>+11.2%</td>
+            <td>+11.0%</td>
             <td><span class="badge tobo">TOBO / Zikzak</span></td>
         </tr>
         
-        <tr class="hisse-satir" data-hisse="THYAO" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('THYAO', 'mtn_grafikler/THYAO.png')" style="cursor:pointer;">
-            <td><strong class="ticker">THYAO</strong></td>
-            <td><strong>340.25</strong></td>
-            <td style="color:#4ade80; font-weight:600;">+0.37%</td>
-            <td>0.78x</td>
-            <td style="color:#4ade80; font-weight:600;">64.3</td>
-            <td><span class="badge tobo">Pozitif</span></td>
-            <td>+40.5%</td>
+        <tr class="hisse-satir" data-hisse="KIMMR" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('KIMMR', 'mtn_grafikler/KIMMR.png')" style="cursor:pointer;">
+            <td><strong class="ticker">KIMMR</strong></td>
+            <td><strong>10.24</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+4.28%</td>
+            <td>0.04x</td>
+            <td style="color:#4ade80; font-weight:600;">50.2</td>
+            <td><span class="badge no">Zayıf</span></td>
+            <td>+21.9%</td>
             <td><span class="badge tobo">TOBO / Zikzak</span></td>
         </tr>
         
         <tr class="hisse-satir" data-hisse="BIMAS" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('BIMAS', 'mtn_grafikler/BIMAS.png')" style="cursor:pointer;">
             <td><strong class="ticker">BIMAS</strong></td>
-            <td><strong>394.75</strong></td>
-            <td style="color:#4ade80; font-weight:600;">+1.15%</td>
-            <td>0.58x</td>
-            <td style="color:#4ade80; font-weight:600;">59.2</td>
+            <td><strong>393.75</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+0.90%</td>
+            <td>0.03x</td>
+            <td style="color:#4ade80; font-weight:600;">58.6</td>
             <td><span class="badge tobo">Pozitif</span></td>
-            <td>+14.4%</td>
+            <td>+14.1%</td>
             <td><span class="badge tobo">TOBO / Zikzak</span></td>
         </tr>
         
-        <tr class="hisse-satir" data-hisse="ISCTR" data-durum="ok" data-yildiz="hayir" onclick="grafikGoster('ISCTR', 'mtn_grafikler/ISCTR.png')" style="cursor:pointer;">
-            <td><strong class="ticker">ISCTR</strong></td>
-            <td><strong>12.98</strong></td>
-            <td style="color:#4ade80; font-weight:600;">+6.31%</td>
-            <td>1.89x</td>
-            <td style="color:#94a3b8; font-weight:600;">68.1</td>
+        <tr class="hisse-satir" data-hisse="GSDHO" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('GSDHO', 'mtn_grafikler/GSDHO.png')" style="cursor:pointer;">
+            <td><strong class="ticker">GSDHO</strong></td>
+            <td><strong>3.82</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+1.87%</td>
+            <td>0.03x</td>
+            <td style="color:#4ade80; font-weight:600;">49.1</td>
+            <td><span class="badge ok">AL Kesişimi</span></td>
+            <td>+10.4%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="QNBTR" data-durum="tobo" data-yildiz="hayir" onclick="grafikGoster('QNBTR', 'mtn_grafikler/QNBTR.png')" style="cursor:pointer;">
+            <td><strong class="ticker">QNBTR</strong></td>
+            <td><strong>132.40</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+2.64%</td>
+            <td>0.01x</td>
+            <td style="color:#4ade80; font-weight:600;">48.0</td>
+            <td><span class="badge ok">AL Kesişimi</span></td>
+            <td>+17.5%</td>
+            <td><span class="badge tobo">TOBO / Zikzak</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="DEVA" data-durum="ok" data-yildiz="hayir" onclick="grafikGoster('DEVA', 'mtn_grafikler/DEVA.png')" style="cursor:pointer;">
+            <td><strong class="ticker">DEVA</strong></td>
+            <td><strong>78.00</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+11.51%</td>
+            <td>6.67x</td>
+            <td style="color:#94a3b8; font-weight:600;">68.4</td>
             <td><span class="badge tobo">Pozitif</span></td>
-            <td>+18.5%</td>
+            <td>+26.4%</td>
             <td><span class="badge ok">Güçlü (Hacimli)</span></td>
         </tr>
         
-        <tr class="hisse-satir" data-hisse="RUZYE" data-durum="retest" data-yildiz="hayir" onclick="grafikGoster('RUZYE', 'mtn_grafikler/RUZYE.png')" style="cursor:pointer;">
-            <td><strong class="ticker">RUZYE</strong></td>
-            <td><strong>4.98</strong></td>
-            <td style="color:#f87171; font-weight:600;">-2.73%</td>
-            <td>0.64x</td>
-            <td style="color:#4ade80; font-weight:600;">60.2</td>
+        <tr class="hisse-satir" data-hisse="KRPLS" data-durum="retest" data-yildiz="hayir" onclick="grafikGoster('KRPLS', 'mtn_grafikler/KRPLS.png')" style="cursor:pointer;">
+            <td><strong class="ticker">KRPLS</strong></td>
+            <td><strong>11.81</strong></td>
+            <td style="color:#f87171; font-weight:600;">-1.99%</td>
+            <td>0.44x</td>
+            <td style="color:#4ade80; font-weight:600;">60.4</td>
             <td><span class="badge tobo">Pozitif</span></td>
-            <td>+78.5%</td>
+            <td>+64.3%</td>
+            <td><span class="badge retest">Retest / İzle</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="OZYSR" data-durum="retest" data-yildiz="hayir" onclick="grafikGoster('OZYSR', 'mtn_grafikler/OZYSR.png')" style="cursor:pointer;">
+            <td><strong class="ticker">OZYSR</strong></td>
+            <td><strong>16.24</strong></td>
+            <td style="color:#f87171; font-weight:600;">-0.98%</td>
+            <td>0.14x</td>
+            <td style="color:#4ade80; font-weight:600;">65.3</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+67.4%</td>
+            <td><span class="badge retest">Retest / İzle</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="PGSUS" data-durum="retest" data-yildiz="hayir" onclick="grafikGoster('PGSUS', 'mtn_grafikler/PGSUS.png')" style="cursor:pointer;">
+            <td><strong class="ticker">PGSUS</strong></td>
+            <td><strong>165.00</strong></td>
+            <td style="color:#f87171; font-weight:600;">-1.84%</td>
+            <td>0.12x</td>
+            <td style="color:#4ade80; font-weight:600;">59.9</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+44.0%</td>
+            <td><span class="badge retest">Retest / İzle</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="ALCAR" data-durum="retest" data-yildiz="hayir" onclick="grafikGoster('ALCAR', 'mtn_grafikler/ALCAR.png')" style="cursor:pointer;">
+            <td><strong class="ticker">ALCAR</strong></td>
+            <td><strong>686.50</strong></td>
+            <td style="color:#f87171; font-weight:600;">-0.07%</td>
+            <td>0.06x</td>
+            <td style="color:#4ade80; font-weight:600;">64.8</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+31.8%</td>
+            <td><span class="badge retest">Retest / İzle</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="THYAO" data-durum="retest" data-yildiz="hayir" onclick="grafikGoster('THYAO', 'mtn_grafikler/THYAO.png')" style="cursor:pointer;">
+            <td><strong class="ticker">THYAO</strong></td>
+            <td><strong>337.75</strong></td>
+            <td style="color:#f87171; font-weight:600;">-0.37%</td>
+            <td>0.05x</td>
+            <td style="color:#4ade80; font-weight:600;">62.3</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+39.5%</td>
             <td><span class="badge retest">Retest / İzle</span></td>
         </tr>
         
         <tr class="hisse-satir" data-hisse="TOASO" data-durum="retest" data-yildiz="hayir" onclick="grafikGoster('TOASO', 'mtn_grafikler/TOASO.png')" style="cursor:pointer;">
             <td><strong class="ticker">TOASO</strong></td>
-            <td><strong>290.75</strong></td>
-            <td style="color:#f87171; font-weight:600;">-0.34%</td>
-            <td>0.37x</td>
-            <td style="color:#94a3b8; font-weight:600;">68.1</td>
+            <td><strong>288.00</strong></td>
+            <td style="color:#f87171; font-weight:600;">-1.29%</td>
+            <td>0.05x</td>
+            <td style="color:#4ade80; font-weight:600;">65.4</td>
             <td><span class="badge tobo">Pozitif</span></td>
-            <td>+38.7%</td>
+            <td>+37.4%</td>
             <td><span class="badge retest">Retest / İzle</span></td>
         </tr>
         
-        <tr class="hisse-satir" data-hisse="ECILC" data-durum="warn" data-yildiz="hayir" onclick="grafikGoster('ECILC', 'mtn_grafikler/ECILC.png')" style="cursor:pointer;">
-            <td><strong class="ticker">ECILC</strong></td>
-            <td><strong>44.56</strong></td>
-            <td style="color:#4ade80; font-weight:600;">+9.97%</td>
-            <td>2.69x</td>
-            <td style="color:#4ade80; font-weight:600;">47.5</td>
+        <tr class="hisse-satir" data-hisse="DOCO" data-durum="retest" data-yildiz="hayir" onclick="grafikGoster('DOCO', 'mtn_grafikler/DOCO.png')" style="cursor:pointer;">
+            <td><strong class="ticker">DOCO</strong></td>
+            <td><strong>13267.50</strong></td>
+            <td style="color:#f87171; font-weight:600;">-1.06%</td>
+            <td>0.02x</td>
+            <td style="color:#4ade80; font-weight:600;">57.4</td>
             <td><span class="badge no">Zayıf</span></td>
-            <td>+11.9%</td>
+            <td>+23.1%</td>
+            <td><span class="badge retest">Retest / İzle</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="LKMNH" data-durum="warn" data-yildiz="hayir" onclick="grafikGoster('LKMNH', 'mtn_grafikler/LKMNH.png')" style="cursor:pointer;">
+            <td><strong class="ticker">LKMNH</strong></td>
+            <td><strong>9.47</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+20.18%</td>
+            <td>4.51x</td>
+            <td style="color:#4ade80; font-weight:600;">59.7</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+21.1%</td>
             <td><span class="badge warn">Dönüş Adayı</span></td>
         </tr>
         
-        <tr class="hisse-satir" data-hisse="AKSGY" data-durum="warn" data-yildiz="hayir" onclick="grafikGoster('AKSGY', 'mtn_grafikler/AKSGY.png')" style="cursor:pointer;">
-            <td><strong class="ticker">AKSGY</strong></td>
-            <td><strong>7.83</strong></td>
-            <td style="color:#4ade80; font-weight:600;">+4.26%</td>
-            <td>2.32x</td>
-            <td style="color:#4ade80; font-weight:600;">45.4</td>
+        <tr class="hisse-satir" data-hisse="MARTI" data-durum="warn" data-yildiz="hayir" onclick="grafikGoster('MARTI', 'mtn_grafikler/MARTI.png')" style="cursor:pointer;">
+            <td><strong class="ticker">MARTI</strong></td>
+            <td><strong>0.97</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+11.49%</td>
+            <td>1.92x</td>
+            <td style="color:#4ade80; font-weight:600;">46.8</td>
+            <td><span class="badge tobo">Pozitif</span></td>
+            <td>+14.1%</td>
+            <td><span class="badge warn">Dönüş Adayı</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="SEYKM" data-durum="warn" data-yildiz="hayir" onclick="grafikGoster('SEYKM', 'mtn_grafikler/SEYKM.png')" style="cursor:pointer;">
+            <td><strong class="ticker">SEYKM</strong></td>
+            <td><strong>2.43</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+20.90%</td>
+            <td>1.48x</td>
+            <td style="color:#4ade80; font-weight:600;">55.0</td>
             <td><span class="badge ok">AL Kesişimi</span></td>
-            <td>+8.3%</td>
+            <td>+22.1%</td>
             <td><span class="badge warn">Dönüş Adayı</span></td>
         </tr>
         
-        <tr class="hisse-satir" data-hisse="ODINE" data-durum="warn" data-yildiz="hayir" onclick="grafikGoster('ODINE', 'mtn_grafikler/ODINE.png')" style="cursor:pointer;">
-            <td><strong class="ticker">ODINE</strong></td>
-            <td><strong>42.68</strong></td>
-            <td style="color:#4ade80; font-weight:600;">+10.00%</td>
-            <td>1.78x</td>
-            <td style="color:#94a3b8; font-weight:600;">32.0</td>
+        <tr class="hisse-satir" data-hisse="MRGYO" data-durum="warn" data-yildiz="hayir" onclick="grafikGoster('MRGYO', 'mtn_grafikler/MRGYO.png')" style="cursor:pointer;">
+            <td><strong class="ticker">MRGYO</strong></td>
+            <td><strong>0.87</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+12.99%</td>
+            <td>1.44x</td>
+            <td style="color:#94a3b8; font-weight:600;">43.5</td>
+            <td><span class="badge ok">AL Kesişimi</span></td>
+            <td>+14.5%</td>
+            <td><span class="badge warn">Dönüş Adayı</span></td>
+        </tr>
+        
+        <tr class="hisse-satir" data-hisse="BEGYO" data-durum="warn" data-yildiz="hayir" onclick="grafikGoster('BEGYO', 'mtn_grafikler/BEGYO.png')" style="cursor:pointer;">
+            <td><strong class="ticker">BEGYO</strong></td>
+            <td><strong>2.66</strong></td>
+            <td style="color:#4ade80; font-weight:600;">+12.24%</td>
+            <td>1.37x</td>
+            <td style="color:#4ade80; font-weight:600;">58.4</td>
             <td><span class="badge tobo">Pozitif</span></td>
-            <td>+10.0%</td>
-            <td><span class="badge warn">Dönüş Adayı</span></td>
-        </tr>
-        
-        <tr class="hisse-satir" data-hisse="TUKAS" data-durum="warn" data-yildiz="hayir" onclick="grafikGoster('TUKAS', 'mtn_grafikler/TUKAS.png')" style="cursor:pointer;">
-            <td><strong class="ticker">TUKAS</strong></td>
-            <td><strong>1.74</strong></td>
-            <td style="color:#4ade80; font-weight:600;">+1.75%</td>
-            <td>1.61x</td>
-            <td style="color:#94a3b8; font-weight:600;">41.3</td>
-            <td><span class="badge no">Zayıf</span></td>
-            <td>+8.7%</td>
-            <td><span class="badge warn">Dönüş Adayı</span></td>
-        </tr>
-        
-        <tr class="hisse-satir" data-hisse="KARTN" data-durum="warn" data-yildiz="hayir" onclick="grafikGoster('KARTN', 'mtn_grafikler/KARTN.png')" style="cursor:pointer;">
-            <td><strong class="ticker">KARTN</strong></td>
-            <td><strong>61.75</strong></td>
-            <td style="color:#4ade80; font-weight:600;">+9.97%</td>
-            <td>1.60x</td>
-            <td style="color:#94a3b8; font-weight:600;">35.3</td>
-            <td><span class="badge no">Zayıf</span></td>
-            <td>+34.4%</td>
-            <td><span class="badge warn">Dönüş Adayı</span></td>
-        </tr>
-        
-        <tr class="hisse-satir" data-hisse="HALKB" data-durum="warn" data-yildiz="hayir" onclick="grafikGoster('HALKB', 'mtn_grafikler/HALKB.png')" style="cursor:pointer;">
-            <td><strong class="ticker">HALKB</strong></td>
-            <td><strong>38.52</strong></td>
-            <td style="color:#4ade80; font-weight:600;">+4.05%</td>
-            <td>1.57x</td>
-            <td style="color:#4ade80; font-weight:600;">54.9</td>
-            <td><span class="badge tobo">Pozitif</span></td>
-            <td>+11.3%</td>
-            <td><span class="badge warn">Dönüş Adayı</span></td>
-        </tr>
-        
-        <tr class="hisse-satir" data-hisse="ISGYO" data-durum="warn" data-yildiz="hayir" onclick="grafikGoster('ISGYO', 'mtn_grafikler/ISGYO.png')" style="cursor:pointer;">
-            <td><strong class="ticker">ISGYO</strong></td>
-            <td><strong>17.00</strong></td>
-            <td style="color:#4ade80; font-weight:600;">+6.05%</td>
-            <td>1.32x</td>
-            <td style="color:#4ade80; font-weight:600;">52.4</td>
-            <td><span class="badge tobo">Pozitif</span></td>
-            <td>+15.8%</td>
+            <td>+22.0%</td>
             <td><span class="badge warn">Dönüş Adayı</span></td>
         </tr>
         
@@ -292,21 +804,36 @@
 
         <div class="card">
             <h2>
-                <span id="aktif-baslik">📉 Grafik: GENIL</span>
-                <a id="tv-dis-link" href="https://tr.tradingview.com/chart/?symbol=BIST:GENIL" target="_blank" class="tv-btn">Canlı TradingView'da Aç ↗</a>
+                <span id="aktif-baslik">📉 Grafik: MEDTR</span>
+                <a id="tv-dis-link" href="https://tr.tradingview.com/chart/?symbol=BIST:MEDTR" target="_blank" class="tv-btn">Canlı TradingView'da Aç ↗</a>
             </h2>
             <div class="chart-box">
-                <img id="aktif-grafik" src="mtn_grafikler/GENIL.png" alt="Grafik">
+                <img id="aktif-grafik" src="mtn_grafikler/MEDTR.png" alt="Grafik">
             </div>
         </div>
     </div>
 
     <div class="card">
-        <h2>📰 Son 24 Saat — A Sınıfı KAP Haberleri (25 adet)</h2>
+        <h2>📰 Son 24 Saat — KAP ile İlgili Haberler - Google News (25 adet)</h2>
         
         <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxNQWdZeHR5eGNhVklYdnFfZkI3TFF0bVoyNnVIZUlzZk1TbEJBbmZfNE1rQ2Q2U0dzZVYzRXBMYi02YVc2a2hhOHNqZk5PT18wNjROY21xUVBqblVheWxSMDc4Mmw1N0N6Slpzc0Fyc3JsZGQ5WjB5SGpMYVltZDNxNG4xc1pHUjJxb3c?oc=5" target="_blank">ZGYO temettü dağıtacak mı? 2025 yılı kâr payı kararı açıklandı - Paratic Haber</a>
-            <div class="kap-date">Thu, 24 Dec 2026 13:51:25 GMT</div>
+            <a href="https://news.google.com/rss/articles/CBMioAFBVV95cUxPazUxQ1hrc2N4aUFVUng3cWxOLXYydG5ETzU4ZlJBbC1VOEZjeVp0TXZYQzFXOC1SVmRidG5ZNWxoM2RWcjVOUTRhZTRUcmhZQm4ySXlMako5aGlLU0M3eFJ0aDRTSmdZanRhYkM0RlFDN0hscktLNDI2N29qMnhhZHRsdlhXVGhqU3BYdEdibm05VU9qNmg5QzJjc1RGZFhf?oc=5" target="_blank">Bugün temettü ödeyen 3 hissenin fiyatında düzeltme yapıldı - Ekonomist</a>
+            <div class="kap-date">Fri, 25 Dec 2026 07:15:04 GMT</div>
+        </div>
+        
+        <div class="kap-item">
+            <a href="https://news.google.com/rss/articles/CBMivgFBVV95cUxPdFNDak5UTmpFTm9Gby1jaFJPOTlnTUQ3RkdyS3ZWalZ5WEhQRzhxYlU3OGt1bDNZU2xoQ1pQc0piT2hnYjBXWGcwYlhreGRDbkVrc2JOSmk5VVJHUzNIcUE2YldIOWxueU03eXJoVDZMR3pvWjFDcU4tcTU2X3RVVERJOWJYNW96anNuRDY0ajJlTHdZaGlETGF3TjFrZmNGZDE5XzJmUGJ0X3RSVlFta1BiM3RMdVllN3FMbjRR?oc=5" target="_blank">12 Borsa İstanbul şirketinden yeni iş ilişkisi: Milyon dolarlık anlaşmalar dikkat çekti - CNBC-e</a>
+            <div class="kap-date">Thu, 24 Dec 2026 18:33:00 GMT</div>
+        </div>
+        
+        <div class="kap-item">
+            <a href="https://news.google.com/rss/articles/CBMihwFBVV95cUxPRnFWY0ZEa01pVllhMGdSS2xXcGxkVnZCNVpXdURESUpaRUVZZ0ozN25TalFiaUFFeGFKMEg1MFJTOGNrcVRoZ0RKVTJhQ0VHaVpLRGJyY1hpOUZwV0UtT2VFaGJlaEl4TThXd0pyM2hPNGNkRm4zNjBvLTBlNmN1ek5IeFNnRXM?oc=5" target="_blank">Ard Grup Bilişim temettü tarihini 30 Aralık olarak açıkladı - Paratic Haber</a>
+            <div class="kap-date">Thu, 24 Dec 2026 16:14:02 GMT</div>
+        </div>
+        
+        <div class="kap-item">
+            <a href="https://news.google.com/rss/articles/CBMia0FVX3lxTFBNdDl1TGQxOVQtaWpqMFpHX2N3emZvNlhyRWUwODRnRE1lMmRSS0tkLTJVTGFQMXdYVXUwdUU5Mkk4dG9JRFprOENnWUJNUmd3OEVYVTE5RnFITUpZTGJfREpzZThYYXpHazJZ?oc=5" target="_blank">Geri Alım Yapan Şirketler - Borsa Gundem</a>
+            <div class="kap-date">Thu, 24 Dec 2026 19:19:00 GMT</div>
         </div>
         
         <div class="kap-item">
@@ -315,18 +842,23 @@
         </div>
         
         <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMioAFBVV95cUxNM3BSd2hva0hqWC1hdHBHRGtWSElVMjZ3cHBsRFlwajVjZ3J0TkVQMi12SUNlRFRfRHNwNW5WbzhkczlxdmNyN1R3X1IzNW92SUlDdjhfbnhFVHhxTGtRSnlGaU5MWU5kQzBTUnZvY25Jei15emE0VEE1NnEyX0tnTkwyUWdxV0FWVm9Tbnd2clMxbTRob29Nc3JHMHVYZzdP?oc=5" target="_blank">Yapı Kredi'den sigorta ve bireysel emeklilikte ihale kararı - Gazete Oksijen</a>
-            <div class="kap-date">Thu, 24 Dec 2026 07:01:00 GMT</div>
+            <a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxNUGFYc2tBdlA2cWdyaHJXQ3hrS3lveUx6MkRBaXRQMFNSNXlUZDBvYTNCMUg5S2p1S0haMHNnRzFNRE8yY19JXzNHR2hLZzVPQUhBaGZ2X2E5STQyYWdKdFdDOUxqVEZFckx2TmN6eFVxa2NyX2RkU2E5SGdHR210RmtudHRpZXZ3QXN5N3pUNy0?oc=5" target="_blank">***TSPOR*** TRABZONSPOR SPORTİF YATIRIM VE FUTBOL İŞLETMECİLİĞİ TİCARET A.Ş. (Sözleşme İmzalanması) - CNN Türk Finans</a>
+            <div class="kap-date">Thu, 24 Dec 2026 12:00:19 GMT</div>
         </div>
         
         <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxObWV4RkNNQVdOc1pVemt4Z1FSR0loR1JtRW5hOVNJaTZXTERNRzh4dTM3aDZtYkJZUUplUnlXdlFDN04yZFhCVkl3aHNhb1hLNHJjZHRScE40c1FDWFZHdDBCbUdfcU1LcHlPamUxZTJMWFE3RHVjbFY4Tm1MVGZCSHZxa2d5WFVyN2dPNkUwWkc?oc=5" target="_blank">Forte, DMO ile yaklaşık 43 milyon TL’lik sözleşme imzaladı - Borsa Gundem</a>
-            <div class="kap-date">Thu, 24 Dec 2026 05:55:00 GMT</div>
+            <a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxQeUFFdXVQMkI4NWwxUGJnS3FmV0RaU3ZuaU1ka3pjWDlRci1CMDF3SnpHcjY0UGxobXFDVDg1OGhNcTRpcm9sekVIMVN6a01oaFlLb0JOWXBLWTd6eTZiYk1WX2h2d1haQ0REYmNpanVCU2E3R2xwc0FZUF9hU0Z6X1dJR3c?oc=5" target="_blank">Kocaer Çelik’ten (KCAER) 1 Milyar TL’lik Geri Alım Kararı - Finans Hattı</a>
+            <div class="kap-date">Fri, 25 Dec 2026 06:40:49 GMT</div>
         </div>
         
         <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMiogFBVV95cUxOMkluZmVqMGs0T3M3c3J5VU5Wam5DTHFBak1tR3owX2lEbzFMaUY2SkNHWGI4dXN6VEJaZUd0aGlGMmJkMlgzNU9TckV3LTVlbUlubzBCcy10WkdTSVd2c0ptMmNLTUZYcDc3T0xDU2tLSkdLS2RQa3pEc2gtSFBVZDdVR1NGb0ZERU1IX0FJVW1jSWVkNHY0MVhHX0UzcF8wRVHSAacBQVVfeXFMTjFaaG16Nm83Q296S3FDNUM0RUN4TUN3am01UV92Wm1HX1VhaXhIQ3dsb1I4TkVuMTUyTnB6R1lZbzhNLURzTG1iVHJxdkJEU2liMm96aUJreXlBYlNGNExJTzNJbEpxQlNlOEk4blRoMkRWYUhzc1FRUURCbGQ0LVcxM0lpMWtRQmFsY0JsT3JWYUl5STJ6aFhRRnplMVdDYURwNWVRczQ?oc=5" target="_blank">SON DAKİKA TRANSFER HABERİ: Ve Richarlison resmen Trabzonspor'da! İşte sözleşme detayları - A Spor</a>
-            <div class="kap-date">Thu, 24 Dec 2026 15:04:06 GMT</div>
+            <a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxNQWdZeHR5eGNhVklYdnFfZkI3TFF0bVoyNnVIZUlzZk1TbEJBbmZfNE1rQ2Q2U0dzZVYzRXBMYi02YVc2a2hhOHNqZk5PT18wNjROY21xUVBqblVheWxSMDc4Mmw1N0N6Slpzc0Fyc3JsZGQ5WjB5SGpMYVltZDNxNG4xc1pHUjJxb3c?oc=5" target="_blank">ZGYO temettü dağıtacak mı? 2025 yılı kâr payı kararı açıklandı - Paratic Haber</a>
+            <div class="kap-date">Thu, 24 Dec 2026 13:51:25 GMT</div>
+        </div>
+        
+        <div class="kap-item">
+            <a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxQN3AwbzUwTnRwSDZXbEpJSHN6cmwyR0tPVXk4S19YWU8wRHlzc24zdlUwSlFGUF8xaVBtRUw0WFQxdnkzdHdpOFpoaU9ZLUJIVkFpWk1nUjN0UXAzei1BY3NRZzgybS1PRFg5ZmR0ME1lRGtSSzdFT2UtNjBVejhBcmM1S2hzQWlGX1E?oc=5" target="_blank">Yeni İş İlişkisi ve Sözleşme İmzalayan Şirketler - Borsa Gundem</a>
+            <div class="kap-date">Thu, 24 Dec 2026 19:15:00 GMT</div>
         </div>
         
         <div class="kap-item">
@@ -335,38 +867,63 @@
         </div>
         
         <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMilAFBVV95cUxPbWFrd2h1WS0wSUJGUGI1Q1Y4ZnNaajFOa25adTZzYkQyeHpRZ1pydlFFWEk2SWNUYnpEZm5QZVRCR3VZYkxCUnRqSHZsVmtISEEwVDZ4Y0JST2N6TmRCVXZOWTBjVEJXN0tEVldFcWZkVE5OT2lQOTk2SmFWaTFTeE1FSU1aeFdnRnl2aGY1SGNaZXcx0gGaAUFVX3lxTFB5T3pkRUNFWWdQU0hvVUs3Q0xXOEVISWpueE0tRjJyal9KZ0pHYzl1U1pERnEwTHNmVlZ2OWxBSmYtSk1relRJNUNHTWxVVTdtY1Y1VDVEM21Uem9DS3VVdU1GTGU5U2EwaXVTX3IwUDM2YjlWeUpYZTU0Q2R4cURWekRSMjVsZ0w5TnlBaFNnUmdkNE5haUxkUFE?oc=5" target="_blank">Richarlison resmen Trabzonspor'da! Sözleşme detayları belli oldu - Fotomaç</a>
+            <a href="https://news.google.com/rss/articles/CBMigAFBVV95cUxNRnllZTVLOWxISkstODNsaE03Vk8yanpCa014RHhodVhvR014a1V6Z3JDU1FvcGZOU2tneEpKTmpxZnhMaVVxMUxMV0hEYjJfQnVBbjBzcVRXV2laeWlvbllZUXVINTdqSTBzUmgtdW5YQVN6SGNTRnZXOE5oTnZnQQ?oc=5" target="_blank">Kocaer Çelik (KCAER) Pay Geri Alım Programı Başlattı - Finans Hattı</a>
+            <div class="kap-date">Fri, 25 Dec 2026 06:35:22 GMT</div>
+        </div>
+        
+        <div class="kap-item">
+            <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE5PT1cxLVhRMFF4ejYwalNYYlEyMlJRbnZYc1dBRHlFOXpFNGtWNkFnUjJjWVpzUkg0a0FLR3FwVlVrbll0UUFaZjRMUnVzYUowUXJPM29GRjZVblFuMzkzT2NOcGJqdXcxbUJWRkpFMDVGVl9HcTJiX29OR0xyQVE?oc=5" target="_blank">ARD Bilişim (ARDYZ) Temettü Kararını Açıkladı: İşte Detaylar - Finans Hattı</a>
+            <div class="kap-date">Thu, 24 Dec 2026 15:40:11 GMT</div>
+        </div>
+        
+        <div class="kap-item">
+            <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTFBveFBIeVA4S0wxanV3RktlUEQzOHpSR3B0eHpOSWtfdS1BOTJBckRLSlZsY2R0Mnk1bGpST0hzXzgzTUNTZzc0emRENjJ6RkxxQ1d6UWpLd1BEMkl1b05jNE1wZUpUZHZGcHlmNFlzRFlBSEY2TFdCSGl1QmlnTWs?oc=5" target="_blank">25 Şirketten Geri Alım Hamlesi: ISCTR Başrolde - Finans Hattı</a>
+            <div class="kap-date">Thu, 24 Dec 2026 17:55:15 GMT</div>
+        </div>
+        
+        <div class="kap-item">
+            <a href="https://news.google.com/rss/articles/CBMifEFVX3lxTFBfZFNmTTAwOV9YOTdkcUdXdkZwMWxrOFJyVkJkRTluZmFlSEEzczZSbXBsV0d6TTlZRk1oQnhqNVVHamdtenJwNmNJWUpOU21naGlDS29FakRVVXQwZXJUa3QwVy14MUJjaE50a2xqUXdNd2xrNUZLVjJTNWs?oc=5" target="_blank">İş Bankası (ISCTR) 1.23 Milyar TL&#x27;lik Dev Geri Alım Yaptı - Finans Hattı</a>
+            <div class="kap-date">Thu, 24 Dec 2026 15:55:12 GMT</div>
+        </div>
+        
+        <div class="kap-item">
+            <a href="https://news.google.com/rss/articles/CBMie0FVX3lxTE1QVU1OeExlZXZKb0FJTU8yLXlCbW5oWG9mR3ppODg5TG0yVUxBR0pNRWl2cV9fQ0RkUG11ZWdsX3pIT3lIQ2F1WnBGejZYXzhnT1dCUDdLNGlBTzlpNkZINFJNcG9WVWdjY2p4akR5aHktQWZCWGxrN195cw?oc=5" target="_blank">ARD Grup (ARDYZ) Temettü Ödeme Tarihini Açıkladı - Finans Hattı</a>
+            <div class="kap-date">Thu, 24 Dec 2026 15:45:27 GMT</div>
+        </div>
+        
+        <div class="kap-item">
+            <a href="https://news.google.com/rss/articles/CBMigAFBVV95cUxQcEhGY0UxMTIxc2FwM3ZYMTQ3bkpsalUwTlZpamZDMzZjMF84QnVxMk1Vd3dydEtJNEMyMzgzZXQ1S2FSWnc1ODN6d3piNC1SVlFBZ3VHWU1nbkxCT2doZ19JZDhuaHVtTDl5V1R0OGdidWdUclBwN3RnZ0RYTHB2Zg?oc=5" target="_blank">Pegasus (PGSUS) Geri Alım Programına Devam Etti: Detaylar - Finans Hattı</a>
+            <div class="kap-date">Thu, 24 Dec 2026 16:40:12 GMT</div>
+        </div>
+        
+        <div class="kap-item">
+            <a href="https://news.google.com/rss/articles/CBMiO0FVX3lxTFBfSVhFVU1zME4xdEM3N2hYNEdnN3NBUENMcWhfR092R0RTdHlBaWplTHNqaEtfMUJGVFRJ?oc=5" target="_blank">CWENE · CW Enerji, 7 satış noktasıyla 2 milyar TL’lik çerçeve sözleşme imzaladı - Howl.link</a>
+            <div class="kap-date">Thu, 24 Dec 2026 16:29:02 GMT</div>
+        </div>
+        
+        <div class="kap-item">
+            <a href="https://news.google.com/rss/articles/CBMifkFVX3lxTFBmNGlrbGVNcXRiTkxfdlE0cEFPQTNxSDBqNTVLYmRPSUZUTGxlLWpTZmdDVzNPM3ZqNVNXSV9adkVLc0hTc1NtZmh1cTRuMDBHZzVfZmdFbnpZREl2TXdZSWtFY1ByaGVqeEtKSW55dkFudHdBc0xRM3NFaVRCdw?oc=5" target="_blank">Bugün yeni iş ilişkisi açıklayan şirketler - Borsa Gundem</a>
+            <div class="kap-date">Thu, 24 Dec 2026 18:27:00 GMT</div>
+        </div>
+        
+        <div class="kap-item">
+            <a href="https://news.google.com/rss/articles/CBMilAFBVV95cUxPbWFrd2h1WS0wSUJGUGI1Q1Y4ZnNaajFOa25adTZzYkQyeHpRZ1pydlFFWEk2SWNUYnpEZm5QZVRCR3VZYkxCUnRqSHZsVmtISEEwVDZ4Y0JST2N6TmRCVXZOWTBjVEJXN0tEVldFcWZkVE5OT2lQOTk2SmFWaTFTeE1FSU1aeFdnRnl2aGY1SGNaZXcx0gGaAUFVX3lxTFB5T3pkRUNFWWdQU0hvVUs3Q0xXOEVISWpueE0tRjJyal9KZ0pHYzl1U1pERnEwTHNmVlZ2OWxBSmYtSk1relRJNUNHTWxVVTdtY1Y1VDVEM21Uem9DS3VVdU1GTGU5U2EwaXVTX3IwUDM2YjlWeUpYZTU0Q2R4cURWekRSMjVsZ0w5TnlBaFNnUmdkNE5haUxkUFE?oc=5" target="_blank">Richarlison resmen Trabzonspor&#x27;da! Sözleşme detayları belli oldu - Fotomaç</a>
             <div class="kap-date">Thu, 24 Dec 2026 12:04:01 GMT</div>
         </div>
         
         <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMilAFBVV95cUxQVGUxMExCSVUxbE9uX05rR25BcldLQkxNdUI0WDU5V2R5VTZNWGdxTVNMMUFMUmNOd1Qydk5jQ3R2cjZPY0F5dlFPd1FMS3FwSzlCT1UxTVBqZmZEQkIwaVYxMS1rZWF5Nk1VeHJoNllZMU5GLWtzU3pqclZXaTh3M3ZuSjJmUllFMjBKQV9kVWlvY0tS?oc=5" target="_blank">Borsa İstanbul’da yeni iş ilişkisi açıklayan şirketler - Borsa Gundem</a>
-            <div class="kap-date">Wed, 23 Dec 2026 18:07:00 GMT</div>
+            <a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxPQjR4Q3FfUTZZN29BbjI4QzhPWDE4cVJBbDhxb3dneFNMcGxNWFNyMHVaMTdmNmUxUm5lT3I0TkJjSEFaZEp6MW5uRFFmR251UHVpOHFPMFJnVzA3SXFZSHlqWjloVnd5Um5rUEJER2czRWxyZE1WRDl6VnY0SUtqRVR6bGJxUnlm?oc=5" target="_blank">FORTE, EUPWR, BIENY Ve VSNMD: Yeni İş İlişkileri Ve Anlaşmalar - Finans Hattı</a>
+            <div class="kap-date">Thu, 24 Dec 2026 17:45:25 GMT</div>
         </div>
         
         <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxQUWtEczM2WHNtSExXdTNSUHVzME56d3JGbjNLQUE2bm9xVTBtTkF1NDNSRVZlY1JFVGR4VlNQYXdxdGtLdUlieEctVlQ5WW9WWnJId2RxS1hHUHRQNTdvb0NBbmVfSTc3elUzay1FYWFZRkVOQlFPbDgtUHlBUkhUNjJyNm5Wbk9MWWc?oc=5" target="_blank">Yapı Kredi'den sigortacılıkta yeni iş birliği hamlesi - EKOTÜRK</a>
-            <div class="kap-date">Wed, 23 Dec 2026 20:35:03 GMT</div>
+            <a href="https://news.google.com/rss/articles/CBMiekFVX3lxTE83UUtsM1pSYko5bzZHYWMzWkNYdkFzeGFzRm1HVXhseWNiTmRBM2h0dnZScVRHSlhMWW1XbF91MDhyUVZDMHcwdG9VbkFaNnA5R2dFTmxWbVVQdUxZVVphcVlucXhNc3RReGUxQ2ltSE1TLV8zMnZJWnNn?oc=5" target="_blank">Alfa Solar (ALFAS) Esas Sözleşmesini Güncelledi - Finans Hattı</a>
+            <div class="kap-date">Thu, 24 Dec 2026 15:25:51 GMT</div>
         </div>
         
         <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxPanlfZGU4c3ZmRWNBcjJ5RWFWb2Zianp2Z0NoTVRuNVEyb1pod01JejhIV0cxUUctTnNJR1ROSWV1UnNkb3hzOTJuOVUxUmMtb0NET1Y2WlF6X2dheDMxajJGa1huYjQ2SEhCWU5yWnpkbHI5TGRReWIxbDlvRENoblFBamTSAYoBQVVfeXFMTVZqS245NzZqWnZFX3IybjFTSlRubWNkbmRrVkxxcHZCMjB3bGpXbkR6TVpaWFJmWF9vWTN6YlpqU2U0b0RyX0kyWnNqYmE4T1V6VmFpVmlGaGFNOEdqSVJVUDRpREd6NjFoSWlVcmhNOUhGd1BKS3hJZDI1NDJEWmt6c1hocm1laEt3?oc=5" target="_blank">Forte'den DMO ile 43 milyon TL'lik sözleşme - Hisse.net</a>
-            <div class="kap-date">Thu, 24 Dec 2026 05:59:06 GMT</div>
-        </div>
-        
-        <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxOYzNyc3NqT0M2WEk5bjRUUzZESkNCQy1FQno3STd1eTZmLTFBQ0NkT21ESkN3UEh2WTNYUFhPa0MtOVNiZFRmZUNGMmVsaS16VGdhU21HS2hkUDh4VEF2ck9PRkFOYnJBVHFtbTl0eUJTOFRfaC1JZE16QVNIN05QNEJBN3o?oc=5" target="_blank">CW Enerji'den (CWENE) 2 Milyar TL'lik Yeni Anlaşma - Finans Hattı</a>
+            <a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxOYzNyc3NqT0M2WEk5bjRUUzZESkNCQy1FQno3STd1eTZmLTFBQ0NkT21ESkN3UEh2WTNYUFhPa0MtOVNiZFRmZUNGMmVsaS16VGdhU21HS2hkUDh4VEF2ck9PRkFOYnJBVHFtbTl0eUJTOFRfaC1JZE16QVNIN05QNEJBN3o?oc=5" target="_blank">CW Enerji&#x27;den (CWENE) 2 Milyar TL&#x27;lik Yeni Anlaşma - Finans Hattı</a>
             <div class="kap-date">Thu, 24 Dec 2026 14:55:12 GMT</div>
-        </div>
-        
-        <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxQTzhOOW1vUTd5X2gxNFFVVkMtQTVLaTlNTjlnNDdaV0h3c2lkNVNEbk9UTjFKUGZNSnV0bzNLOVJ1VlhDS2Zrcmx2Z1J5b05LVWR6elZONFA2ZXRPeXZNNlpiR1R3dng1Y1lTdDBhd0w0Z2VJTTJ4MDFqMUp1UGRyeTNIYnM?oc=5" target="_blank">FORTE İhale Kazandı: 43 Milyon TL’lik Sözleşme İmzaladı - Finans Hattı</a>
-            <div class="kap-date">Thu, 24 Dec 2026 06:00:16 GMT</div>
-        </div>
-        
-        <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMigAFBVV95cUxNX0FsU25DNXJORHp2cjRXNktNZU95WkhXSl8xdWV2TEduNHc2Rjk3SG4xQlF5T0Jtdmg2NVR0NzMyWWRWZG9GSk5lWXljSWpvcVF0RENnMWJnMFpVNExfWkRmQU91NC1lNW9ZUC1lOWRmVl82d0dqTWRDQmtUQ3c4WA?oc=5" target="_blank">Özyaşar Tel (OZYSR) Geri Alım Programında Güncelleme - Finans Hattı</a>
-            <div class="kap-date">Thu, 24 Dec 2026 06:45:27 GMT</div>
         </div>
         
         <div class="kap-item">
@@ -375,58 +932,13 @@
         </div>
         
         <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMinAFBVV95cUxNa3BYeWcyNjBfbXhLaWhkeUxnVGRUNExremw5S05lLUZteFF5cWlCN0tvTHB5NkZOR1BaaGJYTDA1NXlFYUxqOVgzM0lCc3F1WEpxVUgyaVVPbHFQaF9CUjdrZ1dHdjg3Vi1qOU40cF9fVWNYdVpvOTc5bmVDYWlvOHR4SVdQMUFGUUxrbXp4NUxVX0lpbWhpa2ZwT3g?oc=5" target="_blank">CW Enerji (CWENE) 2027 Yılı İçin 2 Milyar TL’lik Satış Sözleşmesi İmzaladı - Finans Hattı</a>
-            <div class="kap-date">Thu, 24 Dec 2026 14:45:14 GMT</div>
+            <a href="https://news.google.com/rss/articles/CBMiwwFBVV95cUxQNFhtdHNjUGZ1d1hsWDFzRXBsX0d3bURRSkgxRy0xM1p1SVFVZUtSVWlQeDRCZVJja2NNQ2lmWjUwZjYxQkNyMmVPa1k5SExTYUFfTDZSR2QwZVVNUlJfVllRSEc4OUlKWDh5aGlBc29tX3RtcGFDYm10SGlZMEpUcjQ5bkJYQUsxTEtVcGdDbndXSUdSSzZGMVp6MmVFWHp0OXB6ZC0zUE5zVHZzNWo4VEstUnd1bzRpaFJwNkxlQ0I5SWM?oc=5" target="_blank">Trabzonspor Richarlison transferini KAP&#x27;a bildirdi: Bonservis bedeli, maaşı ve sözleşme süresi ne kadar? - Son Mühür Haber</a>
+            <div class="kap-date">Thu, 24 Dec 2026 16:45:00 GMT</div>
         </div>
         
         <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMib0FVX3lxTFBsMUQyQTBMUTR5V01MUVNJNUN0QXVBRmZIUklEUFhPblNUdXVxZlhkdHFMV3VxYXAwVHBDTzRqLUZ4cUJnVUFNb2tIekozZVZwMDZodHNDdlFVV25jUTNBVWladm4tZzlfMVlGd3ZJYw?oc=5" target="_blank">FLAP: Esas Sözleşme Güncellemesi KAP’ta - Finans Hattı</a>
-            <div class="kap-date">Wed, 23 Dec 2026 16:45:16 GMT</div>
-        </div>
-        
-        <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMid0FVX3lxTFBKZEJ4OHRpRUlUS3ZSY1FsOGlWTm1BWVh5cDZSQ1o1Y0xDbktvdG93R0tCTXVOQjFCdkJiVkFkNDhEdFZaLUJBcEJqdlgzRTl5d21VdzJUNXNhLVZtQ2hESi1JS0ZfS0lNRWtvWF9jWnVySnVaRElB?oc=5" target="_blank">Bakırgı Gayrimenkul’den Pay Geri Alım Kararı - Finans Hattı</a>
-            <div class="kap-date">Wed, 23 Dec 2026 18:45:12 GMT</div>
-        </div>
-        
-        <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMid0FVX3lxTE1BSE5ZdjR0V2VvY3AwNlBiamFoQkJtd1VHY0xpbDFlMDhMQW50VHRILWcwaEFDeEFGX2lRWUZpQy1YZnNVUUpBSXZ4M3VjU1Y3RjVZalJGNk9ZUnZROHhpOUsxdXpkbDVHTUVKcXZ0Zk9yakFvLW1z?oc=5" target="_blank">33 Şirketten Geri Alım Hamlesi: Güven Sinyali - Finans Hattı</a>
-            <div class="kap-date">Wed, 23 Dec 2026 17:40:14 GMT</div>
-        </div>
-        
-        <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMiO0FVX3lxTE9KMElKb1NVV2RpRlFlZHQxTXFYV1VjeWhNcm5tUzRyS2dFUmdua2xBaTNUU3QzQlBQc2xB?oc=5" target="_blank">Kalyon Güneş Teknolojileri (KLYPV) Pay Geri Alım Programı Kapsamında Alımlarına Devam Ediyor - Howl.link</a>
-            <div class="kap-date">Wed, 23 Dec 2026 20:42:03 GMT</div>
-        </div>
-        
-        <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE1nQTFLR1JvNGtPVUkwalBrcGNKV0F1dm5YbjR1Z1BUdnBlM0hfN1FIRElUOHJpSkNoUTRUZ2FkWnVDeTNUaldGT21XUV9tN3JXOGV1SjhJZndfTU02T2J2RXFVejhjUmRCdGE2cWFkWWU2QXFL?oc=5" target="_blank">BALAT: 2025 Yılı Kar Payı Dağıtmama Kararı - Finans Hattı</a>
-            <div class="kap-date">Wed, 23 Dec 2026 19:45:13 GMT</div>
-        </div>
-        
-        <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxOclFnVlNIekVIU1oyWFdLVzNlM09BVzhJNU8tZzZSVHZtS2xkVHZMQ0otc3F0NEtLSC1zQmo5YmptWFlKNHdRTTdocHJ0cXFDbWlhZGRIRGdfSzE3a1FVMlI3QWRuT0kxYkVwYkNsZHdMOTBuYkRZejNkN21hejlkOVhhTGlqLW5KRlhMZzFYbnV4UQ?oc=5" target="_blank">İş Bankası (ISCTR) 540 Milyon TL Değerinde Hisse Geri Alımı Yaptı - Finans Hattı</a>
-            <div class="kap-date">Wed, 23 Dec 2026 16:55:22 GMT</div>
-        </div>
-        
-        <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMib0FVX3lxTE5zWHl0dF9ieVJWanZ3bHFCcWk1Vlo1RmFvTERXb285RG4xYkRJcFBmWkZiVlItX0RQSnV4eWpaT2tRY1lIeU5nTW1DdEQtcHNZdzZkSktFQVkybHdOT1BWeEFNa2pENUV0V05vWGp0TQ?oc=5" target="_blank">Alfa Solar Enerji güncel esas sözleşmesini ve sermaye yapısını paylaştı - Borsatek</a>
-            <div class="kap-date">Thu, 24 Dec 2026 15:15:50 GMT</div>
-        </div>
-        
-        <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxNNVQtc3dZNzJNVFE2VzljU2Q5aks4akRQREdXR1dCRFZqVTJQMXRSSzRQS3EyaDByQUtNZW42V29KYWN2Vk1jcXFtdjF1emM5OGpsd3FSdFdUNWxQWE5PR3IwQ0IzNW9TZl9xaEdNMjZzanN2RzhTQlFqOW1fT1czZXBhUmVwTE9Ob1dmeGRUbHUxUQ?oc=5" target="_blank">(EKGYO) Emlak Konut'tan 3 proje için ihale duyurusu - Emlak Pencerem</a>
-            <div class="kap-date">Thu, 24 Dec 2026 11:28:44 GMT</div>
-        </div>
-        
-        <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMioAFBVV95cUxOX2JrQTR5MUlsMC1iUXZKUTdMTlFMWlNCRzRzdF9hS0JrNUpsVWFxSnJDVGdXQ3VNNVZYSGg0Q1ZvRTBIMklwX2NNSm1zVVczc2FDWlNCeGlxNFRXdGRUeHZKUjhNbFRvRTRIcDlVemhMWnVjRVVuV21RX0NpTjZ5cGdFbnlsSzAwTDB4ZU5jVF9Vck5QVTVxM0l0ckhsbkR6?oc=5" target="_blank">FORTE ile DMO arasında 42,9 milyon TL’lik sözleşme - YatırımX</a>
-            <div class="kap-date">Thu, 24 Dec 2026 06:14:15 GMT</div>
-        </div>
-        
-        <div class="kap-item">
-            <a href="https://news.google.com/rss/articles/CBMiqAFBVV95cUxQa19QY3NfTTVKcGYxalVtaExRWjBPNlhCYUFObS1ubE1vOHQyVzRRbmZiZ0dfb0hDQXBDblRPQ0N6RksyNkpNUnV5NUVVRTJnbWg4aUlxWDM5QzFpZ0NtYmtwU2k0V1V1YWgzZVRCcWNzRDJXckp1Wi1NV0EtbFFYRS0tVTJnMHpKV2t5R0lILWFHRlFIMVNIS1BfY2hxUW9tam5aQkU0Y3PSAa4BQVVfeXFMT21aTTBFYkhOVm54QmhEU25qUDE4cnFRQTBaYW9rMGtzZkhrYnFNMVUzM3hnbHFqZHhkcWJjLXNsVnNkZl82Ri03OGZMU3VIT3VFdVZpQVoyT3JQWGFvaThhVFEwdzNjRGJ4X2p0MHlZQnp5Wk9lNUJxb3B3R3RyY0g2WlBQeGd6bWFRX3FqY1hUdXkwNnRYSWNvMGVvcDRxdGNadmZod1ZidEVnM3lB?oc=5" target="_blank">Enda Enerji’nin geri alım portföyü 8,35 milyon TL nominal değere ulaştı - RHA Ajans</a>
-            <div class="kap-date">Thu, 24 Dec 2026 06:20:14 GMT</div>
+            <a href="https://news.google.com/rss/articles/CBMiyAFBVV95cUxONFpWTFN4NkVSc2RfM29fV0RYV01IRWhHZzY1WVlvMklnSi1QcjlWMEZDTW9OUkpMT2pLSG0wYV8yZzE5ZjFIOWZ0ckR2UnR6ZFl2Qlk3ckEyZnlaM2FIYTN1alI2bTE5WFlsQklpOFFvd2lXT3FJcWpsX1c2V2NfbjNLX3JvcTQ5c3RFbXB4cjUzcUVoSmZxMi1sS2Zhc2dXLWVHRHN3Yk9Ua1Y5TlZPaFcwdENmS2hpaTk3N2FCN2JQTU9Ed0FRSQ?oc=5" target="_blank">Trabzonspor Richarlison transferini KAP&#x27;a bildirdi: Bonservis bedeli, maaşı ve sözleşme süresi ne kadar? - 724ege.com</a>
+            <div class="kap-date">Thu, 24 Dec 2026 16:45:00 GMT</div>
         </div>
         
     </div>
@@ -462,6 +974,13 @@ function filtrele() {
         satir.style.display = (metinUyum && katUyum) ? '' : 'none';
     });
 }
+
+const govde=document.querySelector('tbody');
+function sec(tr){document.querySelectorAll('tr.secili').forEach(x=>x.classList.remove('secili'));tr.classList.add('secili');tr.click();tr.scrollIntoView({block:'nearest'});}
+govde.addEventListener('click',e=>{const t=e.target.closest('tr');document.querySelectorAll('tr.secili').forEach(x=>x.classList.remove('secili'));t.classList.add('secili');});
+function isiSec(k){kategoriSec('hepsi',document.querySelector('[onclick*=hepsi]'));document.getElementById('aramaKutusu').value='';filtrele();sec(document.querySelector('tr[data-hisse="'+k+'"]'));}
+document.addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const l=[...govde.rows].filter(r=>r.style.display!=='none');if(!l.length)return;e.preventDefault();const i=l.findIndex(r=>r.classList.contains('secili'));sec(l[Math.max(0,Math.min(l.length-1,i+(e.key==='ArrowDown'?1:-1)))]);});
+document.querySelectorAll('th').forEach((th,i)=>{let yon=-1;th.onclick=()=>{yon=-yon;const v=r=>r.cells[i].innerText.replace(/[^A-Z0-9.+-]/g,'');[...govde.rows].sort((a,b)=>yon*v(a).localeCompare(v(b),'tr',{numeric:true})).sort((a,b)=>{const x=parseFloat(v(a)),y=parseFloat(v(b));return isNaN(x)||isNaN(y)?0:yon*(x-y)}).forEach(r=>govde.appendChild(r));}});
 </script>
 </body>
 </html>
