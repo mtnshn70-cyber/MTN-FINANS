@@ -1,447 +1,297 @@
-import os
-import html
-import time
-import warnings
-from datetime import datetime
-import numpy as np
-import pandas as pd
-import yfinance as yf
-import requests
+// === SADECE BU 4 SATIRI DOLDUR ===
+const TELEGRAM_TOKEN = "9067815249:AAHISH6Tl6uhtdFETtw85Tevu2yYSpllcBg4";
+const ADMIN_CHAT_ID = "1686069380"; // Sadece /tara ve /takip yetkisi sende kalir
+const GITHUB_TOKEN = "BURAYA_GHP_ILE_BASLAYAN_GITHUB_TOKENIN";
+const WEB_APP_URL = "BURAYA_MEVCUT_WEB_APP_URL_LINKIN";
+// =================================
 
-warnings.filterwarnings("ignore")
+const TAKIP_LISTESI = ["THYAO", "ASELS", "EREGL", "TUPRS", "KCHOL"];
 
-# === AYARLAR (GitHub Secrets veya ortam değişkenleri) ===
-TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN", "").strip()
-TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
-PANEL_LINK = "https://mtnshn70-cyber.github.io/MTN-FINANS/"
-HTML_DOSYA = "index.html"
+const GITHUB_USER = "mtnshn70-cyber";
+const GITHUB_REPO = "MTN-FINANS";
+const WORKFLOW_FILE = "guncelle.yml";
+const PANEL_LINK = "https://mtnshn70-cyber.github.io/MTN-FINANS/";
 
-BIST_HISSELER = [
-    "THYAO", "ASELS", "EREGL", "TUPRS", "KCHOL", "SAHOL", "AKBNK", "GARAN", "ISCTR", "YKBNK",
-    "BIMAS", "MGROS", "SOKM", "SISE", "FROTO", "TOASO", "DOAS", "TTRAK", "PGSUS", "TAVHL",
-    "PETKM", "SASA", "HEKTS", "GUBRF", "KRDMD", "ODAS", "ZOREN",
-    "AKSEN", "ALARK", "ENKAI", "ECILC", "ECZYT", "MPARK", "ASTOR", "EUPWR", "GESAN", "KONTR",
-    "SMRTG", "CWENE", "ALFAS", "MIATK", "REEDR", "ARDYZ", "FORTE", "ALTNY", "OBAMS", "TNZTP",
-    "MERCN", "PAPIL", "SKTAS", "YYLGD", "ELITE", "DARDL", "SELVA", "SURGY", "EKIZ", "FADE",
-    "TCELL", "TTKOM", "AEFES", "CCOLA", "ULKER", "ARCLK", "VESBE", "VESTL", "BRSAN", "OTKAR",
-    "BFREN", "EGEEN", "KONYA", "CIMSA", "OYAKC", "AKCNS", "BUCIM", "NUHCM", "EKGYO", "ISGYO",
-    "TRGYO", "HLGYO", "TKFEN", "GSDHO", "VAKBN", "HALKB", "TSKB", "SKBNK", "ALBRK", "TURSG"
-]
+function doPost(e) {
+  try {
+    const veri = JSON.parse(e.postData.contents);
+    if (!veri.message || !veri.message.text) return;
 
+    const gelenChatId = String(veri.message.chat.id);
+    const metin = veri.message.text.trim();
+    const komut = metin.toLowerCase();
 
-def hisse_indir(sembol: str) -> pd.DataFrame:
-    ticker = f"{sembol}.IS"
-    raw = yf.download(
-        ticker,
-        period="6mo",
-        interval="1d",
-        progress=False,
-        auto_adjust=False,
-        threads=False,
-    )
-    if raw is None or raw.empty:
-        return pd.DataFrame()
-
-    if isinstance(raw.columns, pd.MultiIndex):
-        if ticker in raw.columns.get_level_values(-1):
-            raw = raw.xs(ticker, axis=1, level=-1)
-        else:
-            raw.columns = [c[0] for c in raw.columns]
-
-    rename_map = {
-        c: str(c).capitalize()
-        for c in raw.columns
-        if str(c).lower() in {"open", "high", "low", "close", "volume"}
-    }
-    df = raw.rename(columns=rename_map).copy()
-    gerekli = ["Open", "High", "Low", "Close"]
-    if not all(c in df.columns for c in gerekli):
-        return pd.DataFrame()
-
-    for col in gerekli + (["Volume"] if "Volume" in df.columns else []):
-        df[col] = pd.to_numeric(df[col], errors="coerce")
-
-    df = df.dropna(subset=gerekli).reset_index(drop=True)
-    if "Volume" not in df.columns:
-        df["Volume"] = 0.0
-    else:
-        df["Volume"] = df["Volume"].fillna(0.0)
-    return df
-
-
-def rsi_wilder(closes: pd.Series, period: int = 14):
-    if len(closes) <= period:
-        return None
-    delta = closes.diff()
-    gain = delta.clip(lower=0)
-    loss = -delta.clip(upper=0)
-    avg_gain = gain.ewm(alpha=1 / period, adjust=False).mean()
-    avg_loss = loss.ewm(alpha=1 / period, adjust=False).mean()
-    rs = avg_gain / avg_loss.replace(0, np.nan)
-    rsi = 100 - (100 / (1 + rs))
-    val = rsi.iloc[-1]
-    return float(val) if pd.notna(val) else None
-
-
-def find_swings(df: pd.DataFrame, left: int = 3, right: int = 3):
-    highs = df["High"].to_numpy(dtype=float)
-    lows = df["Low"].to_numpy(dtype=float)
-    swing_highs, swing_lows = [], []
-
-    for i in range(left, len(df) - right):
-        if highs[i] == np.max(highs[i - left : i + right + 1]):
-            swing_highs.append((i, highs[i]))
-        if lows[i] == np.min(lows[i - left : i + right + 1]):
-            swing_lows.append((i, lows[i]))
-    return swing_highs, swing_lows
-
-
-def find_bullish_fvg(df: pd.DataFrame, lookback: int = 30):
-    start = max(2, len(df) - lookback)
-    highs = df["High"].to_numpy(dtype=float)
-    lows = df["Low"].to_numpy(dtype=float)
-
-    for i in range(len(df) - 2, start - 1, -1):
-        if lows[i] > highs[i - 2]:
-            return {
-                "idx": i - 1,
-                "bottom": float(highs[i - 2]),
-                "top": float(lows[i]),
-            }
-    return None
-
-
-def pitchfork_median_at(p0, p1, p2, target_idx: int) -> float:
-    mid_idx = (p1[0] + p2[0]) / 2.0
-    mid_price = (p1[1] + p2[1]) / 2.0
-    dx = mid_idx - p0[0]
-    if dx == 0:
-        return mid_price
-    slope = (mid_price - p0[1]) / dx
-    return p0[1] + slope * (target_idx - p0[0])
-
-
-def smart_entry_setup_tara(sembol: str, df: pd.DataFrame, min_rr: float = 1.5):
-    if len(df) < 60:
-        return None
-
-    swing_highs, swing_lows = find_swings(df, left=3, right=3)
-    if len(swing_highs) < 2 or len(swing_lows) < 2:
-        return None
-
-    last_idx = len(df) - 1
-    close_now = float(df["Close"].iloc[last_idx])
-    low_now = float(df["Low"].iloc[last_idx])
-    prev_close = float(df["Close"].iloc[last_idx - 1])
-    if prev_close <= 0:
-        return None
-    degisim = ((close_now - prev_close) / prev_close) * 100
-
-    prev_sh_idx, prev_sh_val = swing_highs[-2]
-    last_sh_idx, last_sh_val = swing_highs[-1]
-    bos_ok = (close_now > prev_sh_val) or (last_sh_idx > prev_sh_idx and close_now >= prev_sh_val * 0.99)
-
-    p2 = swing_lows[-1]
-    p1_aday = [sh for sh in swing_highs if sh[0] < p2[0]]
-    if not p1_aday:
-        return None
-    p1 = max(p1_aday, key=lambda x: x[0])
-
-    p0_aday = [sl for sl in swing_lows if sl[0] < p1[0]]
-    if not p0_aday:
-        return None
-    p0 = p0_aday[-1]
-
-    median_now = pitchfork_median_at(p0, p1, p2, last_idx)
-    pitchfork_ok = median_now > p0[1] and close_now >= median_now * 0.95
-
-    fvg = find_bullish_fvg(df, lookback=30)
-    if not fvg:
-        return None
-
-    fvg_retest = (low_now <= fvg["top"] * 1.01) and (close_now >= fvg["bottom"] * 0.98)
-    if not (bos_ok and pitchfork_ok and fvg_retest):
-        return None
-
-    swing_range = max(last_sh_val - p2[1], close_now * 0.03)
-    stop_loss = min(fvg["bottom"], p2[1]) * 0.99
-    if stop_loss >= close_now:
-        return None
-
-    fib_1272 = p2[1] + swing_range * 1.272
-    fib_1414 = p2[1] + swing_range * 1.414
-    risk = close_now - stop_loss
-    rr = (fib_1272 - close_now) / risk if risk > 0 else 0.0
-    if rr < min_rr:
-        return None
-
-    return {
-        "sembol": sembol,
-        "fiyat": round(close_now, 2),
-        "degisim": round(degisim, 2),
-        "stop": round(stop_loss, 2),
-        "tp1": round(fib_1272, 2),
-        "tp2": round(fib_1414, 2),
-        "rr": round(rr, 2),
-        "fvg_aralik": f"{fvg['bottom']:.2f}-{fvg['top']:.2f}",
-        "etiket": "Pitchfork + BOS + FVG Retest",
+    if (komut === "/start" || komut === "/yardim") {
+      let metinYardim =
+        "🤖 <b>MTN Finans BIST Botu</b>\n\n" +
+        "• <b>THYAO</b> veya <b>/THYAO</b> — Fiyat, değişim, SMA20, RSI, MACD, Hacim, ATR ve Stop getirir\n" +
+        "• <b>/panel</b> — Canlı BIST tarama panelini açar";
+      if (gelenChatId === String(ADMIN_CHAT_ID)) {
+        metinYardim += "\n• <b>/takip</b> — Takip listenin özetini getirir\n• <b>/tara</b> — Tüm BIST taramasını başlatır";
+      }
+      mesajGonder(gelenChatId, metinYardim);
+      return;
     }
 
+    if (komut === "/takip" || komut === "takip") {
+      if (gelenChatId !== String(ADMIN_CHAT_ID)) {
+        mesajGonder(gelenChatId, "⛔ Takip listesi komutu sadece yöneticidedir.");
+        return;
+      }
+      takipOzetiGonder(gelenChatId);
+      return;
+    }
 
-def genel_tarama(sembol: str, df: pd.DataFrame) -> dict:
-    closes = df["Close"]
-    lows = df["Low"]
-    highs = df["High"]
-    vols = df["Volume"]
+    if (komut === "/tara" || komut === "tara") {
+      if (gelenChatId !== String(ADMIN_CHAT_ID)) {
+        mesajGonder(gelenChatId, "⛔ Toplu tarama başlatma yetkisi sadece yöneticidedir. Canlı sonuçlar için <b>/panel</b> yazabilirsin.");
+        return;
+      }
+      githubTaramaBaslat(gelenChatId);
+      return;
+    }
 
-    son = float(closes.iloc[-1])
-    onceki = float(closes.iloc[-2])
-    if onceki <= 0:
-        return {"gunluk_alsat": None, "yildiz": None, "dip_donus": None}
+    if (komut === "/panel" || komut === "panel") {
+      mesajGonder(gelenChatId, "🔗 <a href='" + PANEL_LINK + "'>MTN Finans Canlı Paneli Aç</a>");
+      return;
+    }
 
-    degisim = ((son - onceki) / onceki) * 100
-    sma20 = float(closes.tail(20).mean())
-    sma50 = float(closes.tail(50).mean()) if len(closes) >= 50 else sma20
-    rsi = rsi_wilder(closes, 14)
+    const kod = metin.replace("/", "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (kod.length >= 3 && kod.length <= 6) {
+      hisseSorgula(gelenChatId, kod);
+    } else {
+      mesajGonder(gelenChatId, "❓ Geçersiz komut. Örnek: <b>THYAO</b> veya <b>/panel</b>");
+    }
+  } catch (err) {
+    // Sessiz hata korumasi
+  }
+}
 
-    son20_dip = float(lows.tail(20).min())
-    son20_tepe = float(highs.tail(20).max())
-    hacim_ort = float(vols.tail(20).mean()) if len(vols) >= 20 else 0.0
-    hacim_oran = float(vols.iloc[-1]) / hacim_ort if hacim_ort > 0 else 1.0
+function emaSerisi(dizi, periyot) {
+  if (!dizi || dizi.length === 0) return [];
+  const k = 2 / (periyot + 1);
+  const sonuc = [dizi[0]];
+  for (let i = 1; i < dizi.length; i++) {
+    sonuc.push(dizi[i] * k + sonuc[i - 1] * (1 - k));
+  }
+  return sonuc;
+}
 
-    stop = round(son20_dip * 0.99, 2)
-    risk = max(son - stop, son * 0.01)
-    tp1 = round(son + risk * 2.2, 2)
-    rr = round((tp1 - son) / risk, 1)
+function rsiWilderSon(dizi, periyot = 14) {
+  if (!dizi || dizi.length <= periyot) return null;
+  const alpha = 1 / periyot;
+  let avgGain = 0;
+  let avgLoss = 0;
 
-    gunluk_alsat = None
-    yildiz = None
-    dip_donus = None
+  for (let i = 1; i <= periyot; i++) {
+    const fark = dizi[i] - dizi[i - 1];
+    avgGain += fark > 0 ? fark : 0;
+    avgLoss += fark < 0 ? -fark : 0;
+  }
+  avgGain /= periyot;
+  avgLoss /= periyot;
 
-    if son > sma20 and degisim >= 1.5 and hacim_oran >= 1.2 and (rsi is None or 45 <= rsi <= 72):
-        etiket = "Güçlü (Hacimli)" if hacim_oran >= 1.6 else "Trend Kırılım"
-        gunluk_alsat = {
-            "sembol": sembol, "fiyat": round(son, 2), "degisim": round(degisim, 2),
-            "stop": stop, "tp1": tp1, "rr": rr, "etiket": etiket,
-        }
+  for (let i = periyot + 1; i < dizi.length; i++) {
+    const fark = dizi[i] - dizi[i - 1];
+    const gain = fark > 0 ? fark : 0;
+    const loss = fark < 0 ? -fark : 0;
+    avgGain = avgGain * (1 - alpha) + gain * alpha;
+    avgLoss = avgLoss * (1 - alpha) + loss * alpha;
+  }
 
-    if son > sma20 and son >= sma50 * 0.98 and (rsi is None or 40 <= rsi <= 68):
-        if son20_tepe > son:
-            tp_yildiz = round(max(son20_tepe * 1.15, tp1), 2)
-            rr_yildiz = round((tp_yildiz - son) / risk, 1)
-            if rr_yildiz >= 2.0:
-                yildiz = {
-                    "sembol": sembol, "fiyat": round(son, 2), "degisim": round(degisim, 2),
-                    "stop": stop, "tp1": tp_yildiz, "rr": rr_yildiz, "etiket": "OB / Trend Devam",
-                }
+  if (avgLoss === 0) return 100;
+  const rs = avgGain / avgLoss;
+  return 100 - (100 / (1 + rs));
+}
 
-    if son <= son20_dip * 1.08 and degisim >= 1.5 and (rsi is None or rsi <= 48):
-        dip_donus = {
-            "sembol": sembol, "fiyat": round(son, 2), "degisim": round(degisim, 2),
-            "dip": round(son20_dip, 2), "etiket": "Dip Kırılımı + Dönüş",
-        }
+function macdAnaliz(dizi) {
+  if (!dizi || dizi.length < 35) return null;
+  const ema12 = emaSerisi(dizi, 12);
+  const ema26 = emaSerisi(dizi, 26);
+  const macdLine = ema12.map((v, i) => v - ema26[i]);
+  const signalLine = emaSerisi(macdLine, 9);
 
-    return {"gunluk_alsat": gunluk_alsat, "yildiz": yildiz, "dip_donus": dip_donus}
+  const n = macdLine.length;
+  const mSon = macdLine[n - 1];
+  const sSon = signalLine[n - 1];
+  const mOnc = macdLine[n - 2];
+  const sOnc = signalLine[n - 2];
 
+  let durum = "Zayıf";
+  if (mOnc <= sOnc && mSon > sSon) durum = "AL Kesişimi";
+  else if (mSon > sSon) durum = "Pozitif";
 
-def telegram_gonder(mesaj: str):
-    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
-        print("Telegram bilgisi eksik, mesaj atlandı.")
-        return
-    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    parcalar = [mesaj[i : i + 3900] for i in range(0, len(mesaj), 3900)]
-    for parca in parcalar:
-        try:
-            r = requests.post(
-                url,
-                data={
-                    "chat_id": TELEGRAM_CHAT_ID,
-                    "text": parca,
-                    "parse_mode": "HTML",
-                    "disable_web_page_preview": True,
-                },
-                timeout=20,
-            )
-            if r.status_code != 200:
-                requests.post(
-                    url,
-                    data={
-                        "chat_id": TELEGRAM_CHAT_ID,
-                        "text": parca,
-                        "disable_web_page_preview": True,
-                    },
-                    timeout=20,
-                )
-        except Exception as e:
-            print("Telegram hatası:", e)
+  return {
+    durum,
+    hist: mSon - sSon
+  };
+}
 
+function atrYuzdeHesapla(highs, lows, closes, periyot = 14) {
+  const n = Math.min(highs.length, lows.length, closes.length);
+  if (n < periyot + 1) return null;
 
-def html_olustur(tarih: str, taranan: int, smart_entries, alsat_list, yildiz_list, dip_list):
-    def satir_yap(items, tip):
-        if not items:
-            return "<tr><td colspan='7' style='color:#94a3b8'>Bugün kriterlere uyan aday bulunamadı.</td></tr>"
-        rows = []
-        for a in items:
-            tv = f"https://tr.tradingview.com/chart/?symbol=BIST:{a['sembol']}"
-            deg = f"{a['degisim']:+.2f}%"
-            cls = "pos" if a["degisim"] >= 0 else "neg"
-            if tip == "smart":
-                rows.append(
-                    f"<tr><td><a href='{tv}' target='_blank'><b>{a['sembol']}</b></a></td>"
-                    f"<td>{a['fiyat']:.2f} TL</td><td class='{cls}'>{deg}</td>"
-                    f"<td>{a['stop']:.2f}</td><td>{a['tp1']:.2f} / {a['tp2']:.2f}</td>"
-                    f"<td>1:{a['rr']:.1f}</td><td>FVG {html.escape(a['fvg_aralik'])}</td></tr>"
-                )
-            elif tip == "dip":
-                rows.append(
-                    f"<tr><td><a href='{tv}' target='_blank'><b>{a['sembol']}</b></a></td>"
-                    f"<td>{a['fiyat']:.2f} TL</td><td class='{cls}'>{deg}</td>"
-                    f"<td>Dip: {a['dip']:.2f}</td><td colspan='3'>{html.escape(a['etiket'])}</td></tr>"
-                )
-            else:
-                rows.append(
-                    f"<tr><td><a href='{tv}' target='_blank'><b>{a['sembol']}</b></a></td>"
-                    f"<td>{a['fiyat']:.2f} TL</td><td class='{cls}'>{deg}</td>"
-                    f"<td>{a['stop']:.2f}</td><td>{a['tp1']:.2f}</td><td>1:{a['rr']:.1f}</td>"
-                    f"<td>{html.escape(a['etiket'])}</td></tr>"
-                )
-        return "".join(rows)
+  const trSerisi = [];
+  for (let i = 1; i < n; i++) {
+    const h = highs[i];
+    const l = lows[i];
+    const pClose = closes[i - 1];
+    if (h === null || l === null || pClose === null || pClose <= 0) continue;
+    const tr = Math.max(h - l, Math.abs(h - pClose), Math.abs(l - pClose));
+    trSerisi.push(tr / pClose);
+  }
+  if (trSerisi.length < periyot) return null;
 
-    html_icerik = f"""<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MTN Finans Canlı BIST Paneli</title>
-<style>
-  body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background:#0f172a; color:#f8fafc; margin:0; padding:20px; }}
-  h1 {{ margin:0 0 6px; font-size:24px; }}
-  .meta {{ color:#94a3b8; font-size:13px; margin-bottom:20px; }}
-  .card {{ background:#1e293b; border-radius:12px; padding:16px; margin-bottom:18px; overflow-x:auto; }}
-  h2 {{ margin:0 0 12px; font-size:17px; color:#38bdf8; }}
-  table {{ width:100%; border-collapse:collapse; font-size:14px; }}
-  th, td {{ padding:8px 10px; border-bottom:1px solid #334155; text-align:left; }}
-  th {{ color:#cbd5e1; font-weight:600; }}
-  a {{ color:#7dd3fc; text-decoration:none; }}
-  .pos {{ color:#4ade80; font-weight:600; }}
-  .neg {{ color:#f87171; font-weight:600; }}
-</style>
-</head>
-<body>
-  <h1>📊 MTN Finans — BIST Tarama Paneli</h1>
-  <div class="meta">Son Güncelleme: {html.escape(tarih)} | Başarılı Veri: {taranan}/{len(BIST_HISSELER)} hisse</div>
+  const sonDilim = trSerisi.slice(-periyot);
+  const ort = sonDilim.reduce((a, b) => a + b, 0) / sonDilim.length;
+  return ort * 100;
+}
 
-  <div class="card">
-    <h2>🎯 Smart Entry (Pitchfork + BOS + FVG Retest + Fib)</h2>
-    <table>
-      <tr><th>Hisse</th><th>Fiyat</th><th>Değişim</th><th>Stop</th><th>Fib 1.272 / 1.414</th><th>R/R</th><th>FVG</th></tr>
-      {satir_yap(smart_entries, "smart")}
-    </table>
-  </div>
+function hisseVerisiCek(kod) {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${kod}.IS?range=6mo&interval=1d`;
+  const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+  const json = JSON.parse(res.getContentText());
 
-  <div class="card">
-    <h2>❗ Günlük Al-Sat Adayları</h2>
-    <table>
-      <tr><th>Hisse</th><th>Fiyat</th><th>Değişim</th><th>Stop</th><th>TP1</th><th>R/R</th><th>Yapı</th></tr>
-      {satir_yap(alsat_list, "alsat")}
-    </table>
-  </div>
+  if (!json.chart || !json.chart.result || json.chart.result.length === 0) {
+    return null;
+  }
 
-  <div class="card">
-    <h2>🌟 Yıldız Adaylar</h2>
-    <table>
-      <tr><th>Hisse</th><th>Fiyat</th><th>Değişim</th><th>Stop</th><th>TP1</th><th>R/R</th><th>Yapı</th></tr>
-      {satir_yap(yildiz_list, "yildiz")}
-    </table>
-  </div>
+  const r = json.chart.result[0];
+  const q = r.indicators.quote[0];
+  const closes = (q.close || []).filter(x => x !== null);
+  const lows = (q.low || []).filter(x => x !== null);
+  const highs = (q.high || []).filter(x => x !== null);
+  const volumes = (q.volume || []).filter(x => x !== null);
 
-  <div class="card">
-    <h2>🧲 Dip Dönüş Adayları</h2>
-    <table>
-      <tr><th>Hisse</th><th>Fiyat</th><th>Değişim</th><th>Referans</th><th>Durum</th></tr>
-      {satir_yap(dip_list, "dip")}
-    </table>
-  </div>
-</body>
-</html>"""
-    with open(HTML_DOSYA, "w", encoding="utf-8") as f:
-        f.write(html_icerik)
+  if (closes.length < 20) return null;
 
+  const son = closes[closes.length - 1];
+  const onceki = closes[closes.length - 2];
+  const degisim = ((son - onceki) / onceki) * 100;
 
-def main():
-    tarih = datetime.now().strftime("%d.%m.%Y %H:%M")
-    smart_entries, alsat_list, yildiz_list, dip_list = [], [], [], []
-    basarili = 0
+  const son20 = closes.slice(-20);
+  const sma20 = son20.reduce((a, b) => a + b, 0) / son20.length;
+  const stopRef = Math.min(...lows.slice(-20)) * 0.99;
 
-    print(f"Tarama başladı ({len(BIST_HISSELER)} hisse)...")
-    for sembol in BIST_HISSELER:
-        try:
-            df = hisse_indir(sembol)
-            if len(df) < 30:
-                continue
-            basarili += 1
+  const rsi = rsiWilderSon(closes, 14);
+  const macd = macdAnaliz(closes);
+  const atrPct = atrYuzdeHesapla(highs, lows, closes, 14);
 
-            se = smart_entry_setup_tara(sembol, df, min_rr=1.5)
-            if se:
-                smart_entries.append(se)
+  let hacimOrani = null;
+  if (volumes.length >= 20) {
+    const sonHacim = volumes[volumes.length - 1];
+    const ortHacim20 = volumes.slice(-20).reduce((a, b) => a + b, 0) / 20;
+    if (ortHacim20 > 0) hacimOrani = sonHacim / ortHacim20;
+  }
 
-            genel = genel_tarama(sembol, df)
-            if genel["gunluk_alsat"]:
-                alsat_list.append(genel["gunluk_alsat"])
-            if genel["yildiz"]:
-                yildiz_list.append(genel["yildiz"])
-            if genel["dip_donus"]:
-                dip_list.append(genel["dip_donus"])
-        except Exception as e:
-            print(f"{sembol} atlandı: {e}")
-        time.sleep(0.05)
+  return { kod, son, degisim, sma20, stopRef, rsi, macd, atrPct, hacimOrani };
+}
 
-    smart_entries.sort(key=lambda x: x["rr"], reverse=True)
-    alsat_list.sort(key=lambda x: x["degisim"], reverse=True)
-    yildiz_list.sort(key=lambda x: x["rr"], reverse=True)
-    dip_list.sort(key=lambda x: x["degisim"], reverse=True)
+function takipOzetiGonder(hedefChatId) {
+  if (!TAKIP_LISTESI || TAKIP_LISTESI.length === 0) {
+    mesajGonder(hedefChatId, "ℹ️ Takip listesi boş.");
+    return;
+  }
 
-    html_olustur(tarih, basarili, smart_entries, alsat_list, yildiz_list, dip_list)
+  const satirlar = ["📌 <b>Takip Listesi Özeti</b>\n"];
+  for (let i = 0; i < TAKIP_LISTESI.length; i++) {
+    const kod = TAKIP_LISTESI[i].toUpperCase();
+    try {
+      const v = hisseVerisiCek(kod);
+      if (!v) {
+        satirlar.push(`• <b>${kod}</b>: Veri yok`);
+        continue;
+      }
+      const ikon = v.degisim >= 0 ? "🟢" : "🔴";
+      const rsiStr = v.rsi !== null ? v.rsi.toFixed(1) : "-";
+      const macdStr = v.macd ? v.macd.durum : "-";
+      const hacimStr = v.hacimOrani !== null ? `${v.hacimOrani.toFixed(2)}x` : "-";
+      satirlar.push(
+        `${ikon} <b>${kod}</b> ${v.son.toFixed(2)} (${v.degisim >= 0 ? "+" : ""}${v.degisim.toFixed(2)}%) | ` +
+        `RSI ${rsiStr} | ${macdStr} | Hacim ${hacimStr} | Stop ${v.stopRef.toFixed(2)}`
+      );
+    } catch (e) {
+      satirlar.push(`• <b>${kod}</b>: Hata`);
+    }
+  }
+  mesajGonder(hedefChatId, satirlar.join("\n"));
+}
 
-    mesaj = [f"📊 <b>MTN Finans BIST Tarama Özeti</b> ({tarih}) — {basarili}/{len(BIST_HISSELER)}"]
+function githubTaramaBaslat(hedefChatId) {
+  const url = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/actions/workflows/${WORKFLOW_FILE}/dispatches`;
+  const options = {
+    method: "post",
+    headers: {
+      "Authorization": "Bearer " + GITHUB_TOKEN,
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28"
+    },
+    contentType: "application/json",
+    payload: JSON.stringify({ ref: "main" }),
+    muteHttpExceptions: true
+  };
 
-    if smart_entries:
-        mesaj.append(f"\n🎯 <b>SMART ENTRY ({len(smart_entries)}):</b>")
-        for a in smart_entries[:6]:
-            mesaj.append(
-                f"• <b>{a['sembol']}</b> {a['fiyat']:.2f} TL ({a['degisim']:+.1f}%) | "
-                f"Stop: {a['stop']:.2f} | Fib: {a['tp1']:.2f}/{a['tp2']:.2f} (1:{a['rr']:.1f})"
-            )
+  const res = UrlFetchApp.fetch(url, options);
+  if (res.getResponseCode() === 204) {
+    mesajGonder(hedefChatId, "⏳ <b>Tam BIST taraması başlatıldı!</b>\n1-2 dakika içinde güncel sonuçlar düşecek.");
+  } else {
+    mesajGonder(hedefChatId, "❌ GitHub başlatılamadı (Hata: " + res.getResponseCode() + ").");
+  }
+}
 
-    if alsat_list:
-        mesaj.append(f"\n❗ <b>GÜNLÜK AL-SAT ({len(alsat_list)}):</b>")
-        for a in alsat_list[:8]:
-            mesaj.append(
-                f"• <b>{a['sembol']}</b> {a['fiyat']:.2f} TL ({a['degisim']:+.1f}%) | "
-                f"Stop: {a['stop']:.2f} | TP1: {a['tp1']:.2f} (1:{a['rr']:.1f})"
-            )
+function hisseSorgula(hedefChatId, kod) {
+  try {
+    const v = hisseVerisiCek(kod);
+    if (!v) {
+      mesajGonder(hedefChatId, "❌ <b>" + kod + "</b> bulunamadı veya yeterli veri yok.");
+      return;
+    }
 
-    if yildiz_list:
-        mesaj.append(f"\n🌟 <b>YILDIZ ADAYLAR ({len(yildiz_list)}):</b>")
-        for a in yildiz_list[:6]:
-            mesaj.append(
-                f"• <b>{a['sembol']}</b> {a['fiyat']:.2f} TL ({a['degisim']:+.1f}%) | "
-                f"Stop: {a['stop']:.2f} | TP1: {a['tp1']:.2f}"
-            )
+    const rsiMetin = v.rsi !== null ? v.rsi.toFixed(1) : "-";
+    const rsiNot = v.rsi === null ? "" : (v.rsi >= 70 ? " (Aşırı Alım)" : (v.rsi <= 30 ? " (Aşırı Satım)" : ""));
 
-    if dip_list:
-        mesaj.append(f"\n🧲 <b>DİP DÖNÜŞ ({len(dip_list)}):</b>")
-        for a in dip_list[:5]:
-            mesaj.append(
-                f"• <b>{a['sembol']}</b> {a['fiyat']:.2f} TL ({a['degisim']:+.1f}%) | Dip: {a['dip']:.2f}"
-            )
+    const macdMetin = v.macd ? `${v.macd.durum} (${v.macd.hist >= 0 ? "+" : ""}${v.macd.hist.toFixed(2)})` : "-";
+    const hacimMetin = v.hacimOrani !== null ? `${v.hacimOrani.toFixed(2)}x` : "-";
+    const atrMetin = v.atrPct !== null ? `%${v.atrPct.toFixed(1)}` : "-";
 
-    mesaj.append(f"\n🔗 <a href='{PANEL_LINK}'>Canlı Paneli Aç</a>")
-    telegram_gonder("\n".join(mesaj))
-    print(f"Tamamlandı. Başarılı: {basarili}, Smart: {len(smart_entries)}, Al-Sat: {len(alsat_list)}")
+    const yonIkon = v.degisim >= 0 ? "🟢" : "🔴";
+    const trendDurum = v.son > v.sma20 ? "SMA20 Üstü (Pozitif)" : "SMA20 Altı (Zayıf)";
 
+    const tvLink = `https://tr.tradingview.com/chart/?symbol=BIST:${kod}`;
+    mesajGonder(
+      hedefChatId,
+      `${yonIkon} <b>${kod}</b> — <b>${v.son.toFixed(2)} TL</b> (${v.degisim >= 0 ? "+" : ""}${v.degisim.toFixed(2)}%)\n` +
+      `📊 <b>Trend:</b> ${trendDurum} (SMA20: ${v.sma20.toFixed(2)})\n` +
+      `📉 <b>RSI(14):</b> ${rsiMetin}${rsiNot} | <b>MACD:</b> ${macdMetin}\n` +
+      `📦 <b>Hacim (20G):</b> ${hacimMetin} | <b>ATR(14):</b> ${atrMetin}\n` +
+      `🛑 <b>20G Dip Stop Ref:</b> ${v.stopRef.toFixed(2)} TL\n` +
+      `📈 <a href='${tvLink}'>TradingView'da Aç</a>`
+    );
+  } catch (e) {
+    mesajGonder(hedefChatId, "❌ <b>" + kod + "</b> verisi çekilemedi.");
+  }
+}
 
-if __name__ == "__main__":
-    main()
-    if os.getenv("GITHUB_ACTIONS") != "true":
-        input("Çıkmak için Enter'a bas...")
+function mesajGonder(hedefChatId, metin) {
+  const url = `https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`;
+  UrlFetchApp.fetch(url, {
+    method: "post",
+    payload: {
+      chat_id: String(hedefChatId),
+      text: metin,
+      parse_mode: "HTML",
+      disable_web_page_preview: true
+    },
+    muteHttpExceptions: true
+  });
+}
+
+function webhookKur() {
+  if (!WEB_APP_URL) {
+    Logger.log("HATA: WEB_APP_URL bos!");
+    return;
+  }
+  const url = `https://api.telegram.org/bot${TELEGRAM_TOKEN}/setWebhook?url=${encodeURIComponent(WEB_APP_URL)}`;
+  const res = UrlFetchApp.fetch(url);
+  Logger.log(res.getContentText());
+}
