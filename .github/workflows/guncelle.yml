@@ -24,6 +24,12 @@ jobs:
           python-version: '3.11'
 
       - name: Kutuphaneleri yukle
+      - name: Taramayi Calistir
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python bist_panel.py
+
         run: pip install -r requirements.txt
 
       - name: BIST Taramasini Calistir
