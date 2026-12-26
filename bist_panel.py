@@ -31,7 +31,6 @@ os.makedirs(GRAFIK_KLASORU, exist_ok=True)
 
 
 def temiz_df(df):
-    """yfinance MultiIndex veya tekli kolon farkini temizler."""
     if df is None or df.empty:
         return pd.DataFrame()
     if isinstance(df.columns, pd.MultiIndex):
@@ -260,4 +259,85 @@ def libra_unicorn_ob_fvg_kontrol(df, fiyat):
             break
 
     fvg_var = False
-    for k in range(dip_idx + 
+    for k in range(dip_idx + 2, bos_tepe_idx + 1):
+        if float(p.loc[k, "Low"]) > float(p.loc[k - 2, "High"]) * 1.005:
+            f_alt, f_ust = float(p.loc[k - 2, "High"]), float(p.loc[k, "Low"])
+            if f_alt * 0.98 <= son3_low <= f_ust * 1.02 and fiyat >= f_alt:
+                fvg_var = True
+                break
+
+    if ob_var and fvg_var:
+        return "Libra / OB+FVG"
+    if ob_var:
+        return "Libra (OB Giriş)"
+    if fvg_var:
+        return "Unicorn (FVG)"
+    return None
+
+
+def sharp_turn_kontrol(df, fiyat):
+    if len(df) < 35:
+        return None
+    onceki = df.iloc[-35:-3]
+    dip_fitil = float(onceki["Low"].min())
+    if float(onceki["High"].max()) < dip_fitil * 1.10:
+        return None
+    son3 = df.iloc[-3:]
+    if float(df.iloc[-1]["Close"]) <= float(df.iloc[-1]["Open"]):
+        return None
+    sarkti = float(son3["Low"].min()) < dip_fitil * 0.995
+    alt_kapatti = (son3["Close"] < dip_fitil).any()
+    if sarkti and not alt_kapatti and fiyat > dip_fitil * 1.005:
+        return "Sharp Turn"
+    if float(df.iloc[-2]["Close"]) < dip_fitil and fiyat > dip_fitil * 1.005:
+        return "Bear Trap"
+    return None
+
+
+def harmonik_2025_kontrol(df, fiyat):
+    if len(df) < 65:
+        return None
+    p = df.tail(70).reset_index(drop=True)
+    if float(p.iloc[-1]["Close"]) <= float(p.iloc[-1]["Open"]):
+        return None
+
+    x_idx = int(p.iloc[:30]["High"].idxmax())
+    x_val = float(p.loc[x_idx, "High"])
+    a_bolge = p.iloc[x_idx + 3 : min(x_idx + 28, len(p) - 10)]
+    if len(a_bolge) < 4:
+        return None
+    a_idx = int(a_bolge["Low"].idxmin())
+    a_val = float(p.loc[a_idx, "Low"])
+    xa = x_val - a_val
+    if xa <= 0 or (xa / x_val) < 0.12:
+        return None
+
+    b_bolge = p.iloc[a_idx + 2 : len(p) - 4]
+    if len(b_bolge) < 3:
+        return None
+    b_idx = int(b_bolge["High"].idxmax())
+    b_val = float(p.loc[b_idx, "High"])
+    ab = b_val - a_val
+    if ab <= 0:
+        return None
+    b_oran = ab / xa
+
+    c_bolge = p.iloc[b_idx + 2 :]
+    if len(c_bolge) < 3:
+        return None
+    c_idx = int(c_bolge["Low"].idxmin())
+    if c_idx < len(p) - 6:
+        return None
+    c_val = float(p.loc[c_idx, "Low"])
+    c_oran = (b_val - c_val) / ab
+
+    if not (c_val * 1.005 <= fiyat <= c_val * 1.09):
+        return None
+    if 0.20 <= b_oran <= 0.38 and 0.76 <= c_oran <= 0.99:
+        return "Harmonik Alt-Bat"
+    if 0.38 < b_oran <= 0.56 and 0.76 <= c_oran <= 1.05:
+        return "Harmonik Bat-25"
+    if 0.20 <= b_oran <= 0.35 and 1.25 <= c_oran <= 1.45:
+        return "Harmonik Shark-25"
+    if 0.35 < b_oran <= 0.62 and 1.12 <= c_oran <= 1.45:
+        return "Harmonik Cypher"
